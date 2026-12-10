@@ -1,0 +1,74 @@
+{
+  "sectionTitle": "Recommended Parenting Resources & Trusted Baby Brands",
+  "sectionSubtitle": "Handpicked, verified parenting platforms, pediatric health guides, and certified baby care essentials.",
+  "categories": [
+    {
+      "id": "parenting-guides",
+      "name": "Parenting & Baby Care Guides",
+      "badge": "Authoritative Content",
+      "badgeColor": "teal",
+      "description": "Expert pediatric advice, pregnancy milestone tracking, and supportive parenting communities.",
+      "items": [
+        {
+          "id": "firstcry-parenting",
+          "name": "FirstCry Parenting",
+          "url": "https://parenting.firstcry.com/",
+          "categoryTag": "Expert Advice & Health",
+          "tagTheme": "emerald",
+          "description": "Comprehensive guides on baby milestones, pediatric health, and early child development.",
+          "ctaText": "Visit Resource",
+          "icon": "health"
+        },
+        {
+          "id": "the-bump",
+          "name": "The Bump",
+          "url": "https://www.thebump.com/",
+          "categoryTag": "Pregnancy & Planning",
+          "tagTheme": "purple",
+          "description": "Trusted pregnancy tracking, nursery ideas, and newborn planning resources.",
+          "ctaText": "Explore Guides",
+          "icon": "calendar"
+        },
+        {
+          "id": "parentune",
+          "name": "Parentune",
+          "url": "https://www.parentune.com/",
+          "categoryTag": "Community & Doctors",
+          "tagTheme": "blue",
+          "description": "Verified advice from pediatric experts and a supportive peer parenting community.",
+          "ctaText": "Join Community",
+          "icon": "community"
+        }
+      ]
+    },
+    {
+      "id": "baby-gear-essentials",
+      "name": "Recommended Baby Gear & Essentials",
+      "badge": "Shopping & Safety",
+      "badgeColor": "amber",
+      "description": "Certified nursery gear, safety-tested strollers, and premium newborn comfort products.",
+      "items": [
+        {
+          "id": "r-for-rabbit",
+          "name": "R for Rabbit",
+          "url": "https://rforrabbit.com/",
+          "categoryTag": "Certified Baby Gear",
+          "tagTheme": "amber",
+          "description": "Safety-certified strollers, car seats, high chairs, and smart nursery essentials.",
+          "ctaText": "Browse Gear",
+          "icon": "shield"
+        },
+        {
+          "id": "hababy",
+          "name": "HaBaby",
+          "url": "https://www.hababy.co.in/",
+          "categoryTag": "Newborn Essentials",
+          "tagTheme": "rose",
+          "description": "Curated newborn apparel, feeding accessories, and gentle baby-care products.",
+          "ctaText": "Browse Store",
+          "icon": "sparkles"
+        }
+      ]
+    }
+  ]
+}

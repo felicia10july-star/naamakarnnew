@@ -1,0 +1,555 @@
+import { NAMES_DB } from '@/lib/names-db';
+import { AstrologyContext } from '@/lib/astrology-context';
+import { Locale } from '@/lib/seo/locales';
+import { retrieveEditorialContextAuto } from '../rag/retriever';
+import {
+  STATIC_SYSTEM_PROMPT_PREFIX,
+  buildDynamicTurnContext,
+} from '../system-prompt';
+import {
+  CHATBOT_TOOL_SCHEMAS,
+  type BlendParentNamesOutput,
+  type CuratedNameMatch,
+  type QueryNamesDbOutput,
+  executeChatbotTool,
+} from '../tools';
+import { RouteDecision, classifyQueryTier } from './router';
+import type { SanitizedChatMessage, SanitizedChatPayload } from './security';
+
+export const OPENAI_CHAT_COMPLETIONS_URL = 'https://api.openai.com/v1/chat/completions';
+
+export interface ChatNameCard {
+  id: string;
+  name_latin: string;
+  name_native: string;
+  meaning: string;
+  gender: 'Boy' | 'Girl' | 'Unisex';
+  rashi: string;
+  nakshatra?: string;
+  pada?: number;
+  chaldean_destiny: number;
+  isMasterNumber: boolean;
+  matchBadge: string;
+  etymologyRoot?: string | null;
+  scripturalCitation?: string | null;
+  verifiedInDb: boolean;
+}
+
+export interface ChatStreamEvents {
+  meta: {
+    model: string;
+    tier: RouteDecision['tier'];
+    reason: string;
+    mode: 'openai_live' | 'deterministic_tool_mode';
+    turnsUsed: number;
+    maxTurns: number;
+    remainingRequests: number;
+    ragSources: Array<{ title: string; sourcePath: string; language: string }>;
+  };
+  tools: Array<{ name: string; summary: string }>;
+  cards: ChatNameCard[];
+  text: string;
+}
+
+const OFFLINE_HEADERS: Record<Locale, string> = {
+  en: 'Grounded Vedic & Linguistic Guidance',
+  hi: 'वैदिक एवं भाषायी मार्गदर्शन',
+  ta: 'வேத மற்றும் மொழியியல் வழிகாட்டுதல்',
+  te: 'వేద మరియు భాషాపరమైన మార్గదర్శకత్వం',
+  kn: 'ವೇದ ಮತ್ತು ಭಾಷಾ ಮಾರ್ಗದರ್ಶನ',
+  ml: 'വേദവും ഭാഷാപരവുമായ മാർഗ്ഗനിർദ്ദേശം',
+  bn: 'বৈদিক ও ভাষাগত নির্দেশিকা',
+  gu: 'વૈદિક અને ભાષાકીય માર્ગદર્શન',
+  pa: 'ਵੈਦਿਕ ਅਤੇ ਭਾਸ਼ਾਈ ਮਾਰਗਦਰਸ਼ਨ',
+  mr: 'वैदिक आणि भाषिक मार्गदर्शन',
+};
+
+function formatSseEvent(event: string, data: unknown): string {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+}
+
+function normalizeMatchBadge(match: CuratedNameMatch): string {
+  switch (match.matchScope) {
+    case 'exact_pada_syllable':
+      return match.nakshatra
+        ? `${match.nakshatra}${match.pada ? ` P${match.pada}` : ''} (${match.syllableRoot})`
+        : `Pada (${match.syllableRoot})`;
+    case 'rashi_fallback_letter':
+      return `Rashi Match (${match.syllableRoot})`;
+    case 'coarse_syllable_root':
+      return `Syllable Root (${match.syllableRoot})`;
+    default:
+      return match.nakshatra ? `${match.nakshatra} Verified` : 'Catalog Match';
+  }
+}
+
+/**
+ * Extracts structured interactive UI Name Cards cleanly from deterministic tool results.
+ */
+export function collectCardsFromToolOutput(
+  toolName: string,
+  output: unknown,
+  existingMap = new Map<string, ChatNameCard>(),
+  maxCards = 8
+): ChatNameCard[] {
+  if (!output || typeof output !== 'object') {
+    return Array.from(existingMap.values()).slice(0, maxCards);
+  }
+
+  if (toolName === 'query_names_db') {
+    const out = output as QueryNamesDbOutput;
+    for (const item of out.results || []) {
+      const key = item.name.toLowerCase();
+      if (!existingMap.has(key) && existingMap.size < maxCards) {
+        existingMap.set(key, {
+          id: item.id,
+          name_latin: item.name,
+          name_native: item.nativeDevanagari,
+          meaning: item.meaning,
+          gender: item.gender,
+          rashi: item.rashi,
+          nakshatra: item.nakshatra || undefined,
+          pada: item.pada || undefined,
+          chaldean_destiny: item.chaldeanDestinyNumber,
+          isMasterNumber: item.isMasterDestiny,
+          matchBadge: normalizeMatchBadge(item),
+          etymologyRoot: item.etymologyRoot,
+          scripturalCitation: item.scripturalCitation,
+          verifiedInDb: true,
+        });
+      }
+    }
+  } else if (toolName === 'blend_parent_names') {
+    const out = output as BlendParentNamesOutput;
+    for (const item of out.results || []) {
+      const key = item.name.toLowerCase();
+      if (!existingMap.has(key) && existingMap.size < maxCards) {
+        const capGender =
+          item.gender === 'boy' ? 'Boy' : item.gender === 'girl' ? 'Girl' : 'Unisex';
+        existingMap.set(key, {
+          id: item.curatedDbId || item.id,
+          name_latin: item.name,
+          name_native: item.devanagari || item.nativeScript || item.name,
+          meaning: item.meaning || 'Portmanteau blend of parent names',
+          gender: capGender,
+          rashi: 'mesha',
+          chaldean_destiny: item.chaldeanDestinyNumber,
+          isMasterNumber: item.isMasterDestiny,
+          matchBadge: item.matchesNakshatraSyllable
+            ? `Blend + Nakshatra (${item.matchedSyllable})`
+            : item.matchesRashiFallback
+            ? 'Blend + Rashi Match'
+            : `${item.fatherContributionPercent}/${item.motherContributionPercent}% Parent Blend`,
+          verifiedInDb: Boolean(item.curatedDbId),
+        });
+      }
+    }
+  }
+
+  return Array.from(existingMap.values()).slice(0, maxCards);
+}
+
+/**
+ * Deterministic tool-grounded fallback used ONLY when `OPENAI_API_KEY` is unset
+ * in local/preview environments, executing the same Phase 2–3 tools + RAG without LLMs.
+ */
+async function executeDeterministicOfflinePipeline({
+  payload,
+  route,
+  ragHits,
+}: {
+  payload: SanitizedChatPayload;
+  route: RouteDecision;
+  ragHits: Awaited<ReturnType<typeof retrieveEditorialContextAuto>>;
+}): Promise<{
+  text: string;
+  tools: Array<{ name: string; summary: string }>;
+  cards: ChatNameCard[];
+}> {
+  const latestQuery = payload.messages[payload.messages.length - 1].content;
+  const ctx = payload.astrologyContext;
+  const cardMap = new Map<string, ChatNameCard>();
+  const tools: Array<{ name: string; summary: string }> = [];
+  const lines: string[] = [
+    `**${OFFLINE_HEADERS[payload.language] || OFFLINE_HEADERS.en}** _(deterministic local tool mode)_`,
+  ];
+
+  if (ctx) {
+    if (!ctx.birthTimeKnown) {
+      lines.push(
+        `• **Unknown Birth Time**: Lagna is omitted (\`lagna: null\`). Guidance centers cleanly on midday Moon Rashi **${ctx.rashi}** (${ctx.nakshatra}) and Rashi fallback letters (${ctx.rashiFallbackLetters.join(', ')}).`
+      );
+    } else if (ctx.isCuspBorderline && ctx.adjacentPadaSyllables?.length) {
+      lines.push(
+        `• **±1° Nakshatra Pada Cusp Borderline**: Moon longitude ${ctx.moonLongitude}° lies within ±1° of a 3°20' boundary. Review both primary **${ctx.namaakshara.join(', ')}** and adjacent Pada letters **${ctx.adjacentPadaSyllables.join(', ')}** (Rashi fallbacks: ${ctx.rashiFallbackLetters.join(', ')}).`
+      );
+    } else {
+      lines.push(
+        `• **Active Chart Context**: ${ctx.rashi} · ${ctx.nakshatra} Pada ${ctx.pada} · Namaakshara **${ctx.namaakshara.join(', ')}**${ctx.lagna ? ` · Lagna: ${ctx.lagna}` : ''}.`
+      );
+    }
+  }
+
+  const genderMatch =
+    /\b(girl|daughter|female)\b/i.test(latestQuery)
+      ? 'Girl'
+      : /\b(boy|son|male)\b/i.test(latestQuery)
+      ? 'Boy'
+      : 'Any';
+  const destinyMatch = latestQuery.match(/\b(11|22|33|[1-9])\b/);
+  const isNri = /\b(nri|diaspora|pronounce|retroflex|vowel)\b/i.test(latestQuery);
+  const blendMatch =
+    latestQuery.match(/combine\s+([a-z]{2,})\s+(?:and|with|\+|&)\s+([a-z]{2,})/i) ||
+    latestQuery.match(/\b([a-z]{2,})\s*\+\s*([a-z]{2,})\b/i);
+  const meaningQuery =
+    latestQuery.match(
+      /(?:meaning|destiny(?:\s+number)?|etymology|analyze|check)\b[^"'A-Za-z]*(?:of|for)\s+["']?([A-Za-z][A-Za-z\s-]{1,35})["']?/i
+    ) ||
+    latestQuery.match(/(?:meaning|destiny|analyze)\s+["']?([A-Za-z][A-Za-z\s-]{1,35})["']?/i);
+
+  // 1) Parent name blend query
+  if (blendMatch) {
+    const fatherName = blendMatch[1];
+    const motherName = blendMatch[2];
+    const blendOut = (await executeChatbotTool('blend_parent_names', {
+      fatherName,
+      motherName,
+      locale: payload.language,
+      nakshatraPadaSyllables: ctx?.namaakshara,
+      rashiFallbackLetters: ctx?.rashiFallbackLetters,
+      limit: 5,
+    })) as BlendParentNamesOutput;
+    tools.push({
+      name: 'blend_parent_names',
+      summary: `Blended ${fatherName} + ${motherName} (${blendOut.returnedCount} candidates)`,
+    });
+    collectCardsFromToolOutput('blend_parent_names', blendOut, cardMap, 5);
+    lines.push(
+      `\nBlended **${fatherName}** & **${motherName}** via our algorithmic portmanteau & Chaldean engine (${blendOut.nakshatraAlignedCount} matching your chart syllables).`
+    );
+  }
+
+  // 2) Full-name Destiny & unverified-name lookup
+  if (meaningQuery && !/nakshatra|rashi|names/i.test(meaningQuery[1])) {
+    const targetName = meaningQuery[1].replace(/[?.!,"']+$/g, '').trim();
+    const firstWord = targetName.split(/\s+/)[0];
+    const exactRecord = NAMES_DB.find(
+      (n) => n.name_latin.toLowerCase() === firstWord.toLowerCase()
+    );
+    const destinyOut = await executeChatbotTool('calculate_full_name_destiny', {
+      fullName: targetName,
+    });
+    const dOut = destinyOut as {
+      fullName: string;
+      compoundNumber: number;
+      destinyNumber: number;
+      isMasterNumber: boolean;
+    };
+    tools.push({
+      name: 'calculate_full_name_destiny',
+      summary: `${dOut.fullName} -> Destiny ${dOut.destinyNumber} (Compound ${dOut.compoundNumber})`,
+    });
+
+    if (exactRecord) {
+      lines.push(
+        `\n**${exactRecord.name_latin}** (${exactRecord.name_native}): Verified catalog meaning — _"${exactRecord.meaning}"_${exactRecord.etymologyRoot ? ` | Root: \`${exactRecord.etymologyRoot}\`` : ''}${exactRecord.scripturalCitation ? ` | Source: ${exactRecord.scripturalCitation}` : ''}.`
+      );
+    } else {
+      lines.push(
+        `\n**${targetName}** is not present in Naamakaran's curated Sanskrit database (**unverified meaning/etymology** — no Sanskrit root is fabricated).`
+      );
+    }
+    lines.push(
+      `Deterministic Chaldean full-name calculation: **Compound ${dOut.compoundNumber} -> Destiny ${dOut.destinyNumber}${dOut.isMasterNumber ? ' (Master Number)' : ''}**.`
+    );
+  }
+
+  // 3) Curated database query when suggesting names or chart matches
+  if (cardMap.size === 0) {
+    const syllables = ctx
+      ? ctx.isCuspBorderline && ctx.adjacentPadaSyllables
+        ? [...ctx.namaakshara, ...ctx.adjacentPadaSyllables]
+        : ctx.namaakshara
+      : undefined;
+
+    const regionalTradition =
+      /(tamil|telugu|kannada|malayalam|south indian|hindi|marathi|bengali|gujarati)/i.exec(
+        latestQuery
+      )?.[1];
+
+    const queryOut = (await executeChatbotTool('query_names_db', {
+      nakshatraPadaSyllable: ctx?.birthTimeKnown ? syllables : undefined,
+      rashiFallbackLetters: ctx?.rashiFallbackLetters,
+      gender: genderMatch,
+      chaldeanDestinyNumber: destinyMatch ? Number(destinyMatch[1]) : undefined,
+      maxSyllableCount: isNri ? 3 : undefined,
+      phoneticFlags: isNri
+        ? { excludeRetroflexClusters: true, requireVowelEnding: false }
+        : undefined,
+      regionalTradition,
+      limit: 5,
+    })) as QueryNamesDbOutput;
+
+    tools.push({
+      name: 'query_names_db',
+      summary: `${queryOut.returnedCount} curated matches (${queryOut.traditionMatchMode})`,
+    });
+    collectCardsFromToolOutput('query_names_db', queryOut, cardMap, 5);
+
+    if (queryOut.traditionMatchMode === 'sanskrit_pan_indian_fallback' && regionalTradition) {
+      lines.push(
+        `\n_Regional note: Curated matches below come from our pan-Indian Sanskrit lexicon (${regionalTradition}-specific metadata was not populated for all roots)._`
+      );
+    }
+    if (queryOut.syllableMatchNote) {
+      lines.push(`\n_${queryOut.syllableMatchNote}_`);
+    }
+  }
+
+  // 4) Grounded editorial RAG excerpts
+  if (ragHits.length > 0) {
+    const topHit = ragHits[0];
+    lines.push(
+      `\n**Reference (${topHit.chunk.title}):** ${topHit.chunk.text.slice(0, 340)}${topHit.chunk.text.length > 340 ? '…' : ''}`
+    );
+  }
+
+  lines.push(
+    `\n_Routed via ${route.tier} (${route.model}) · Add \`OPENAI_API_KEY\` in environment for full generative streaming._`
+  );
+
+  return {
+    text: lines.join('\n'),
+    tools,
+    cards: Array.from(cardMap.values()),
+  };
+}
+
+/**
+ * Calls OpenAI Chat Completions with prompt-cacheable `STATIC_SYSTEM_PROMPT_PREFIX`,
+ * executes deterministic Phase 2 tool calls cleanly across up to 4 rounds, and emits
+ * rich SSE events (`meta`, `tool`, `cards`, `token`, `done`) over a Web ReadableStream.
+ */
+export async function orchestrateChatStream({
+  payload,
+  turnsUsed,
+  maxTurns,
+  remainingRequests,
+  apiKey = process.env.OPENAI_API_KEY || '',
+  fetchImpl = globalThis.fetch,
+}: {
+  payload: SanitizedChatPayload;
+  turnsUsed: number;
+  maxTurns: number;
+  remainingRequests: number;
+  apiKey?: string;
+  fetchImpl?: typeof fetch;
+}): Promise<ReadableStream<Uint8Array>> {
+  const latestQuery = payload.messages[payload.messages.length - 1].content;
+  const userTurnCount = payload.messages.filter((m) => m.role === 'user').length;
+  const route = classifyQueryTier({
+    query: latestQuery,
+    astrologyContext: payload.astrologyContext as AstrologyContext | null,
+    conversationTurns: userTurnCount,
+  });
+
+  const ragHits = await retrieveEditorialContextAuto({
+    query: latestQuery,
+    language: payload.language,
+    topic: route.ragTopicHint,
+    topK: 4,
+    apiKey,
+    fetchImpl,
+  });
+
+  const dynamicContext = buildDynamicTurnContext({
+    language: payload.language,
+    astrologyContext: payload.astrologyContext,
+    ragHits,
+    userIntentHint: `${route.tier} (${route.reason})`,
+  });
+
+  const metaPayload: ChatStreamEvents['meta'] = {
+    model: route.model,
+    tier: route.tier,
+    reason: route.reason,
+    mode: apiKey ? 'openai_live' : 'deterministic_tool_mode',
+    turnsUsed,
+    maxTurns,
+    remainingRequests,
+    ragSources: ragHits.map((h) => ({
+      title: h.chunk.title,
+      sourcePath: h.chunk.sourcePath,
+      language: h.chunk.language,
+    })),
+  };
+
+  const encoder = new TextEncoder();
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const emit = (event: string, data: unknown) => {
+        controller.enqueue(encoder.encode(formatSseEvent(event, data)));
+      };
+
+      try {
+        emit('meta', metaPayload);
+
+        if (!apiKey) {
+          const offline = await executeDeterministicOfflinePipeline({
+            payload,
+            route,
+            ragHits,
+          });
+          for (const t of offline.tools) {
+            emit('tool', t);
+          }
+          if (offline.cards.length > 0) {
+            emit('cards', { cards: offline.cards });
+          }
+          // Stream in crisp word chunks for consistent SSE client handling
+          const chunks = offline.text.match(/.{1,36}(\s|$)|\S+/g) || [offline.text];
+          for (const piece of chunks) {
+            emit('token', { delta: piece });
+          }
+          emit('done', {
+            finishReason: 'stop',
+            turnsUsed,
+            maxTurns,
+          });
+          controller.close();
+          return;
+        }
+
+        // Build OpenAI message stack with unchanging `STATIC_SYSTEM_PROMPT_PREFIX` first
+        const messagesForApi: Array<Record<string, unknown>> = [
+          { role: 'system', content: STATIC_SYSTEM_PROMPT_PREFIX },
+          { role: 'developer', content: dynamicContext },
+          ...payload.messages.map((m: SanitizedChatMessage) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        ];
+
+        const cardMap = new Map<string, ChatNameCard>();
+
+        for (let round = 0; round < 4; round += 1) {
+          const isFinalForcedRound = round === 3;
+          const res = await fetchImpl(OPENAI_CHAT_COMPLETIONS_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+              model: route.model,
+              messages: messagesForApi,
+              tools: CHATBOT_TOOL_SCHEMAS,
+              tool_choice: isFinalForcedRound ? 'none' : 'auto',
+              max_completion_tokens: route.maxTokens,
+              temperature: route.temperature,
+            }),
+          });
+
+          if (!res.ok) {
+            const errText = await res.text().catch(() => '');
+            throw new Error(`OpenAI API HTTP ${res.status}: ${errText.slice(0, 240)}`);
+          }
+
+          const completion = (await res.json()) as {
+            choices?: Array<{
+              finish_reason?: string;
+              message?: {
+                role?: string;
+                content?: string | null;
+                tool_calls?: Array<{
+                  id: string;
+                  type: 'function';
+                  function: { name: string; arguments: string };
+                }>;
+              };
+            }>;
+          };
+
+          const choice = completion?.choices?.[0];
+          const msg = choice?.message;
+          if (!msg) {
+            throw new Error('OpenAI completion returned empty choices.');
+          }
+
+          if (Array.isArray(msg.tool_calls) && msg.tool_calls.length > 0 && !isFinalForcedRound) {
+            messagesForApi.push({
+              role: 'assistant',
+              content: msg.content ?? null,
+              tool_calls: msg.tool_calls,
+            });
+
+            for (const tc of msg.tool_calls) {
+              let parsedArgs: Record<string, unknown> = {};
+              try {
+                parsedArgs = JSON.parse(tc.function.arguments || '{}');
+              } catch {
+                parsedArgs = {};
+              }
+
+              // Enforce explicit ceremony consent for get_namkaran_muhurta server-side too
+              if (
+                tc.function.name === 'get_namkaran_muhurta' &&
+                !payload.ceremonyConsent?.consentConfirmed &&
+                parsedArgs.consentConfirmed !== true
+              ) {
+                parsedArgs.consentConfirmed = false;
+              }
+
+              const toolResult = await executeChatbotTool(tc.function.name, parsedArgs);
+              emit('tool', {
+                name: tc.function.name,
+                summary: `Executed ${tc.function.name}`,
+              });
+              collectCardsFromToolOutput(tc.function.name, toolResult, cardMap, 8);
+
+              messagesForApi.push({
+                role: 'tool',
+                tool_call_id: tc.id,
+                content: JSON.stringify(toolResult),
+              });
+            }
+            continue;
+          }
+
+          if (cardMap.size > 0) {
+            emit('cards', { cards: Array.from(cardMap.values()) });
+          }
+
+          const finalText = (msg.content || '').trim();
+          const deltaChunks = finalText.match(/.{1,48}(\s|$)|\S+/g) || [finalText];
+          for (const delta of deltaChunks) {
+            if (delta) emit('token', { delta });
+          }
+
+          emit('done', {
+            finishReason: choice?.finish_reason || 'stop',
+            turnsUsed,
+            maxTurns,
+          });
+          controller.close();
+          return;
+        }
+
+        emit('done', {
+          finishReason: 'max_tool_rounds',
+          turnsUsed,
+          maxTurns,
+        });
+        controller.close();
+      } catch (err) {
+        emit('error', {
+          code: 'CHAT_STREAM_ERROR',
+          message:
+            err instanceof Error ? err.message : 'Unable to complete naming assistant response.',
+        });
+        controller.close();
+      }
+    },
+  });
+}

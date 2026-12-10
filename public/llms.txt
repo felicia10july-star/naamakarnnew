@@ -1,0 +1,19 @@
+# Naamakaran.com
+
+> Hindu baby name generator, Rashi & Nakshatra guides, Sanskrit etymology reference, and free Vedic Janam Kundli calculator.
+
+## Primary Hubs
+- [Home](/en): Main Vedic baby name generator and overview of all Rashis, Nakshatras, and starting letters.
+- [Names Directory A–Z](/en/names): Alphabetical directory of curated Hindu baby names by starting letter.
+- [Names by Rashi (Moon Sign)](/en/rashi): Complete guide to the 12 Vedic Moon Signs (Mesha through Meena), planetary lords, elements, and name syllables.
+- [Names by Nakshatra (Birth Star)](/en/nakshatra): Directory of all 27 lunar mansions (Ashwini through Revati), 108 Pada syllables, deities, and Dasha lords.
+- [Vedic Naming Blog](/en/blog): Cultural and linguistic articles covering Namkaran Sanskar, Nakshatra naming, Chaldean numerology, and global naming traditions.
+
+## Interactive Tools
+- [Baby Name Starting Letters by DOB & Time](/en/name-starting-letter-by-dob-time): Calculates Moon longitude (Lahiri Ayanamsa), Rashi, Nakshatra, and Pada syllables from birth date and time.
+- [Combine Parents' Names](/en/combine-parents-names): Combines father and mother names into blended Hindu baby name suggestions.
+- [Free Janam Kundli Generator](/en/kundli): Generates a sidereal South Indian birth chart, Vimshottari Dasha timeline, and Manglik assessment.
+
+## Editorial & Trust
+- [About Naamakaran](/en/about): Overview of the platform, sourcing methodology, and scholarly references.
+- [Editorial Policy](/en/editorial-policy): Content sourcing rules, citation verification standards, and error reporting contact (`contact@naamakaran.com`).

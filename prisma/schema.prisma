@@ -1,0 +1,205 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// CORE ASTROLOGICAL REFERENCE TABLES
+// ==========================================
+
+model Rashi {
+  id          String  @id @default(cuid())
+  key         String  @unique   // "mesha", "vrishabha", etc.
+  sanskrit    String            // "मेष"
+  western     String            // "Aries"
+  emoji       String
+  syllables   String[]          // ["A", "L", "E", "I"]
+  lord        String            // ruling planet
+  element     String            // Fire, Earth, Air, Water
+
+  names       NameDirectory[]
+  nakshatras  Nakshatra[]
+
+  @@map("rashi")
+}
+
+model Nakshatra {
+  id          String  @id @default(cuid())
+  name        String  @unique   // "Ashwini"
+  sanskrit    String            // "अश्विनी"
+  startDeg    Float             // 0.0
+  endDeg      Float             // 13.333
+  pada1       String            // "Chu"
+  pada2       String            // "Che"
+  pada3       String            // "Cho"
+  pada4       String            // "La"
+  rashiId     String
+
+  rashi       Rashi   @relation(fields: [rashiId], references: [id])
+  names       NameDirectory[]
+
+  @@map("nakshatra")
+}
+
+// ==========================================
+// PRIMARY NAME DIRECTORY (100,000+ entries)
+// ==========================================
+
+enum Gender {
+  Boy
+  Girl
+  Unisex
+}
+
+enum Classification {
+  Modern
+  Traditional
+  Mythological
+}
+
+model NameDirectory {
+  id                    String         @id @default(cuid())
+  name_script_latin     String         @db.VarChar(100)
+  name_script_native    String         @db.VarChar(100)
+  gender                Gender
+  meaning               String         @db.Text
+  syllable_root         String         @db.VarChar(20)
+  chaldean_destiny_value Int
+  classification_flag   Classification @default(Traditional)
+
+  rashiId               String
+  nakshatraId           String?
+
+  rashi                 Rashi          @relation(fields: [rashiId], references: [id])
+  nakshatra             Nakshatra?     @relation(fields: [nakshatraId], references: [id])
+
+  shortlists            UserShortlist[]
+
+  @@index([gender])
+  @@index([rashiId])
+  @@index([nakshatraId])
+  @@index([syllable_root])
+  @@index([chaldean_destiny_value])
+  @@index([name_script_latin])
+  @@map("name_directory")
+}
+
+// ==========================================
+// USER & AUTH (NextAuth.js compatible)
+// ==========================================
+
+model User {
+  id            String          @id @default(cuid())
+  name          String?
+  email         String          @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?         // hashed (bcrypt) for credential login
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  shortlists    UserShortlist[]
+
+  @@map("user")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("account")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+// ==========================================
+// USER SHORTLIST (Many-to-Many junction)
+// ==========================================
+
+model UserShortlist {
+  id        String   @id @default(cuid())
+  userId    String
+  nameId    String
+  savedAt   DateTime @default(now())
+  notes     String?  @db.Text
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      NameDirectory @relation(fields: [nameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, nameId])
+  @@map("user_shortlist")
+}
+
+// ==========================================
+// LEAD CAPTURE & MONETIZATION FUNNEL
+// ==========================================
+
+enum LeadTier {
+  FreeKundli
+  CustomReport
+  VipConsultation
+}
+
+enum LeadStatus {
+  New
+  Contacted
+  Completed
+  Refunded
+}
+
+model LeadCapture {
+  id                String     @id @default(cuid())
+  email             String
+  phone             String?
+  parentName        String?
+  babyGender        Gender?
+  dob               DateTime?
+  tob               String?
+  pob               String?    // Place of birth / City
+  tier              LeadTier   @default(FreeKundli)
+  status            LeadStatus @default(New)
+  selectedRashi     String?
+  selectedNakshatra String?
+  notes             String?    @db.Text
+  amountPaid        Float?     @default(0.0)
+  currency          String?    @default("INR")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  @@index([email])
+  @@index([tier])
+  @@index([status])
+  @@map("lead_capture")
+}
+

@@ -1,0 +1,600 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================
+   CSS CUSTOM PROPERTIES — matches original site
+   ========================================== */
+:root {
+  --accent: #ff9933;
+  --accent-dark: #cc5200;
+  --text-main: #3d0c02;
+  --text-light: #fff;
+  --bg-gradient: linear-gradient(135deg, #fff5e6 0%, #ffcc00 100%);
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --glass: rgba(255, 153, 51, 0.15);
+  --border-color: rgba(255, 153, 51, 0.3);
+}
+
+html,
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: 'Outfit', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu',
+    'Noto Sans Tamil', 'Noto Sans Gujarati', 'Noto Sans Kannada', 'Noto Sans Malayalam',
+    'Noto Sans Gurmukhi', 'Noto Sans Oriya', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+/* ==========================================
+   PHYSICS ENGINE STYLES
+   ========================================== */
+.physics-container {
+  width: 100%;
+  height: 80vh;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+  border-radius: 16px;
+}
+
+.physics-pill-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  text-align: center;
+  width: 90%;
+  max-width: 450px;
+  max-height: 95%;
+  overflow-y: auto;
+}
+
+.hook-form-card {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #ff9933, #ff3366);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+  font-size: 28px;
+}
+
+.pulse-animation {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0.5); }
+  70% { box-shadow: 0 0 0 12px rgba(255, 153, 51, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 153, 51, 0); }
+}
+
+.upsell-container {
+  pointer-events: none;
+}
+
+.shadow-text {
+  color: white;
+  text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+  font-size: 24px;
+  margin-bottom: 20px;
+  pointer-events: auto;
+}
+
+.upsell-btn {
+  pointer-events: auto;
+  background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+  color: white;
+  padding: 16px 24px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-radius: 30px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 210, 255, 0.5);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.upsell-btn:hover {
+  transform: scale(1.05) translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 210, 255, 0.7);
+}
+
+.glow-effect {
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); }
+  to { box-shadow: 0 0 30px rgba(0, 210, 255, 0.8), 0 0 10px inset rgba(255,255,255,0.5); }
+}
+
+.cta-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #ff9933, #ff5e00);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(255, 153, 51, 0.4);
+}
+
+.cta-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 153, 51, 0.6);
+}
+
+.cta-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Physics Pills */
+.physics-name-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: rgba(255, 153, 51, 0.9);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  width: 220px;
+  height: 60px;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  cursor: grab;
+  color: white;
+  box-shadow: 0 10px 25px rgba(255, 153, 51, 0.4), inset 0 2px 5px rgba(255,255,255,0.3);
+  pointer-events: auto;
+  z-index: 10;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.physics-name-pill:active {
+  cursor: grabbing;
+}
+
+.name-text {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.meaning-text {
+  font-size: 10px;
+  text-transform: uppercase;
+  opacity: 0.9;
+  letter-spacing: 1px;
+}
+
+.kundli-pill {
+  background: linear-gradient(135deg, rgba(0, 210, 255, 0.9), rgba(58, 123, 213, 0.9));
+  box-shadow: 0 10px 25px rgba(0, 210, 255, 0.4), inset 0 2px 5px rgba(255,255,255,0.3);
+}
+
+.kundli-orb {
+  background: linear-gradient(135deg, rgba(179, 102, 255, 0.9), rgba(139, 62, 225, 0.9));
+  box-shadow: 0 10px 25px rgba(179, 102, 255, 0.4), inset 0 2px 5px rgba(255,255,255,0.3);
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+}
+
+/* Physics Controls */
+.physics-controls {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.physics-ctrl-btn {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.physics-ctrl-btn:hover {
+  background: rgba(255, 153, 51, 0.3);
+  border-color: rgba(255, 153, 51, 0.6);
+  box-shadow: 0 6px 20px rgba(255, 153, 51, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Premium Teaser */
+.premium-teaser {
+  position: absolute;
+  bottom: 70px;
+  right: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 24px;
+  border-radius: 16px;
+  border: 2px solid #ffcc00;
+  text-align: center;
+  z-index: 1000;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+  width: 320px;
+}
+
+.blur-box {
+  height: 100px;
+  background: repeating-linear-gradient(45deg, #f8f8f8, #f8f8f8 10px, #fff 10px, #fff 20px);
+  filter: blur(4px);
+  margin-bottom: 15px;
+  border-radius: 8px;
+}
+
+.unlock-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%);
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 16px;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 15px rgba(0, 210, 255, 0.4);
+}
+
+.unlock-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 210, 255, 0.6);
+}
+
+/* Modals */
+.modal-overlay, .legal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(10px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-card, .legal-card {
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 450px;
+  position: relative;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+}
+
+.k-input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 15px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 15px;
+  transition: all 0.2s ease;
+  outline: none;
+  background-color: #ffffff;
+}
+
+.k-input:focus {
+  border-color: #ff9933;
+  box-shadow: 0 0 0 4px rgba(255, 153, 51, 0.15);
+}
+
+.k-input[type="date"], .k-input[type="time"] {
+  color: #4a5568;
+  font-weight: 600;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.k-input[type="date"]::-webkit-calendar-picker-indicator,
+.k-input[type="time"]::-webkit-calendar-picker-indicator {
+  background-color: #fff5e6;
+  padding: 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid #ffcc99;
+  color: #cc5200;
+  transition: all 0.2s;
+}
+
+.k-input[type="date"]::-webkit-calendar-picker-indicator:hover,
+.k-input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  background-color: #ffe0b2;
+}
+
+.k-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #888;
+  margin-bottom: 6px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #999;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.close-btn:hover { color: #ff9933; }
+
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin-top: 2px;
+  accent-color: #ff9933;
+  cursor: pointer;
+}
+
+.checkbox-label {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+}
+
+.consent-row {
+  background: #fff8f0;
+  border: 1px solid #ffe0b2;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.privacy-link {
+  color: #ff9933;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Premium Dashboard */
+.premium-dashboard {
+  padding: 40px;
+  background: linear-gradient(180deg, #f8f9fa, #ffffff);
+  min-height: 100vh;
+}
+
+.astro-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.astro-table th, .astro-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.astro-table th { background: #fdfdfd; color: #666; }
+
+.dasha-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
+}
+
+.dasha-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  align-items: center;
+}
+
+.planet-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 10px;
+  display: inline-block;
+}
+
+.planet-dot.venus { background: #ff66b2; }
+.planet-dot.sun { background: #ff9933; }
+.planet-dot.moon { background: #dcdcdc; }
+.planet-dot.mars { background: #ff3333; }
+
+.dosha-status {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.dosha-status.safe { background: #e6ffe6; color: #008000; border: 1px solid #b3ffb3; }
+
+/* SEO Section */
+.seo-section { padding: 60px 20px; }
+.seo-container { max-width: 800px; margin: 0 auto; }
+.legal-footer { margin-top: 40px; display: flex; gap: 20px; border-top: 1px solid #ddd; padding-top: 20px; }
+.legal-footer span { color: #ff9933; cursor: pointer; font-weight: bold; }
+.legal-footer span:hover { text-decoration: underline; }
+
+/* ==========================================
+   ORIGINAL SITE STYLES (Name Cards, Zodiac, etc.)
+   ========================================== */
+.card {
+  backdrop-filter: blur(12px) saturate(1.1);
+  background: var(--card-bg);
+  border: 1px solid #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(255, 100, 0, 0.15);
+  padding: 24px;
+  animation: float 6s ease-in-out infinite;
+  color: var(--text-main);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.name-card {
+  background: #fff;
+  border: 1px solid rgba(255, 153, 51, 0.2);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) backwards;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.name-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(255, 153, 51, 0.25);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.gender-pill {
+  flex: 1;
+  padding: 12px;
+  text-align: center;
+  border: 2px solid rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  cursor: pointer;
+  background: #fff;
+  transition: all 0.2s;
+  font-weight: 700;
+  font-size: 15px;
+  color: #666;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.gender-pill.active {
+  background: #fff5e6;
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.zodiac-item {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  padding: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.zodiac-item:hover {
+  background: #fffdf5;
+  transform: scale(1.05);
+}
+
+.zodiac-item.active {
+  border-color: var(--accent);
+  background: #fff5e6;
+  box-shadow: 0 5px 15px rgba(255, 153, 51, 0.3);
+}
+
+/* Sticky Footer Ad */
+#ad-footer-wrap {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 1px solid #eee;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .physics-container { height: 60vh; }
+  .physics-controls { bottom: 10px; }
+  .premium-teaser { width: auto; left: 10px; right: 10px; bottom: 60px; }
+  .gradient-text { font-size: 22px; }
+  .hook-form-card { padding: 24px; }
+}
