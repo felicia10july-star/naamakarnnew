@@ -19,12 +19,14 @@ interface Props {
   }>;
 }
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const params: { lang: string; slug: string; gender: string }[] = [];
-  for (const lang of ALL_LOCALES) {
-    for (const slug of Object.keys(RASHI_DATA)) {
-      for (const gender of ['baby-boy', 'baby-girl']) {
-        params.push({ lang, slug, gender });
+  for (const slug of Object.keys(RASHI_DATA)) {
+    for (const gender of ['baby-boy', 'baby-girl']) {
+      if (isLongtailRashiGenderIndexable(slug, gender, 'en')) {
+        params.push({ lang: 'en', slug, gender });
       }
     }
   }

@@ -5,7 +5,7 @@ import { NAMES_DB } from '@/lib/names-db';
 import { RASHI_DATA, RashiKey } from '@/lib/astro';
 import {
   CANONICAL_HOST,
-  ALL_LOCALES,
+  INDEXABLE_LOCALES_NAMES_HUB,
   NAME_STATS,
   buildSeoRobotsAndAlternates,
   isLetterIndexable,
@@ -13,8 +13,10 @@ import {
 } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_NAMES_HUB.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({

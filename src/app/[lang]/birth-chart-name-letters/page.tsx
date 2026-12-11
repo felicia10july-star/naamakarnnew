@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ALL_LOCALES, CANONICAL_HOST } from '@/lib/seo/indexing';
+import { CANONICAL_HOST } from '@/lib/seo/indexing';
 
 interface PageProps {
   params: Promise<{
@@ -8,8 +8,10 @@ interface PageProps {
   }>;
 }
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return [{ lang: 'en' }];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

@@ -2,11 +2,13 @@ import Navbar from '@/components/Navbar';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { NAKSHATRA_DATA, nakshatraToSlug } from '@/lib/astro';
-import { CANONICAL_HOST, ALL_LOCALES, buildSeoRobotsAndAlternates, isLongtailPadaIndexable, resolveIndexableNavHref } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, INDEXABLE_LOCALES_NAKSHATRA, buildSeoRobotsAndAlternates, isLongtailPadaIndexable, resolveIndexableNavHref } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_NAKSHATRA.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({

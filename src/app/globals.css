@@ -6,6 +6,7 @@
    CSS CUSTOM PROPERTIES — matches original site
    ========================================== */
 :root {
+  --font-outfit: 'Outfit', sans-serif;
   --accent: #ff9933;
   --accent-dark: #cc5200;
   --text-main: #3d0c02;

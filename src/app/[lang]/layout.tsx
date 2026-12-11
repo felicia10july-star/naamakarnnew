@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Outfit } from "next/font/google";
 import Script from "next/script";
 import "../globals.css";
 import { AppProvider } from "@/context/AppContext";
 import AstroChatDrawer from "@/components/chat/AstroChatDrawer";
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "700", "800"],
-  variable: "--font-outfit",
-  display: "swap",
-});
+import { INDEXABLE_LOCALES_HOME } from "@/lib/seo/locales";
 
 const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
 
@@ -59,8 +52,10 @@ const LOCALIZED_LAYOUT_SEO: Record<string, { title: string; desc: string }> = {
 
 import { notFound } from "next/navigation";
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_HOME.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -123,7 +118,7 @@ export default async function RootLayout({
           strategy="afterInteractive"
         />
       </head>
-      <body className={`${outfit.variable} font-outfit antialiased`}>
+      <body className="font-outfit antialiased">
         <AppProvider>
           {children}
           <AstroChatDrawer />

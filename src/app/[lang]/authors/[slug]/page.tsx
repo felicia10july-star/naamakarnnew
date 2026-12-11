@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { AUTHORS, getAuthorBySlug } from '@/lib/authors';
-import { CANONICAL_HOST, ALL_LOCALES } from '@/lib/seo/indexing';
+import { CANONICAL_HOST } from '@/lib/seo/indexing';
 import { NEW_POSTS } from '@/lib/blog-posts';
 
 interface Props {
@@ -13,14 +13,10 @@ interface Props {
   }>;
 }
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  const params: { lang: string; slug: string }[] = [];
-  for (const lang of ALL_LOCALES) {
-    for (const slug of Object.keys(AUTHORS)) {
-      params.push({ lang, slug });
-    }
-  }
-  return params;
+  return Object.keys(AUTHORS).map((slug) => ({ lang: 'en', slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

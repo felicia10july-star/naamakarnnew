@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import EmbedRashiFinderClient from '@/components/embed/EmbedRashiFinderClient';
-import { ALL_LOCALES, CANONICAL_HOST } from '@/lib/seo/indexing';
+import { CANONICAL_HOST } from '@/lib/seo/indexing';
+
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return [{ lang: 'en' }];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

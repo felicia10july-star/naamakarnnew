@@ -1,7 +1,13 @@
 import { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import BirthDetailsNameFinder from '@/tools/birth-chart-name-letters/BirthDetailsNameFinder';
-import { buildSeoRobotsAndAlternates, resolveIndexableNavHref, CANONICAL_HOST } from '@/lib/seo/indexing';
+import { buildSeoRobotsAndAlternates, resolveIndexableNavHref, CANONICAL_HOST, INDEXABLE_LOCALES_DOB_LETTERS } from '@/lib/seo/indexing';
+
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  return INDEXABLE_LOCALES_DOB_LETTERS.map((lang) => ({ lang }));
+}
 
 interface PageProps {
   params: Promise<{

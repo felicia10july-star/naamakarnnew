@@ -7,7 +7,7 @@ import { RASHI_ARTICLES } from '@/lib/rashi-content';
 import type { Metadata } from 'next';
 import JsonLdSchema from '@/components/seo/JsonLdSchema';
 import RashiNamesDirectory from '@/components/rashi/RashiNamesDirectory';
-import { isNameIndexable, ALL_LOCALES, buildSeoRobotsAndAlternates, resolveIndexableNavHref } from '@/lib/seo/indexing';
+import { isNameIndexable, INDEXABLE_LOCALES_RASHI_DETAIL, buildSeoRobotsAndAlternates, resolveIndexableNavHref } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
 // ---- Static Rashi Descriptions ----
@@ -117,9 +117,11 @@ const RASHI_CONTENT: Record<RashiKey, {
   },
 };
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const paths: { lang: string; slug: string }[] = [];
-  ALL_LOCALES.forEach((lang) => {
+  INDEXABLE_LOCALES_RASHI_DETAIL.forEach((lang) => {
     Object.keys(RASHI_DATA).forEach((slug) => {
       paths.push({ lang, slug });
     });

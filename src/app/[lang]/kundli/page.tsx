@@ -2,15 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import KundliPageClient from './KundliPageClient';
 import Navbar from '@/components/Navbar';
-import { CANONICAL_HOST, ALL_LOCALES, buildSeoRobotsAndAlternates, NAME_STATS } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, INDEXABLE_LOCALES_KUNDLI, buildSeoRobotsAndAlternates, NAME_STATS } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
 type Props = {
   params: Promise<{ lang: string }>;
 };
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_KUNDLI.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

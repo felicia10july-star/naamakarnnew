@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation';
 
 const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return [{ lang: 'en' }];
 }
 
 export async function generateMetadata({

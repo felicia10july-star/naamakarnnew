@@ -20,15 +20,16 @@ type Props = {
 };
 
 // ============================================================
-// PRE-RENDER ALL NAME PAGES AT BUILD TIME
-// Fixes potential CSR/SSR interference that prevents Googlebot
-// from seeing fully-rendered content on demand.
+// PRE-RENDER ONLY INDEXABLE NAME PAGES AT BUILD TIME
+// Non-indexed (~10,130 noindex) variants render cleanly on demand via
+// dynamicParams = true so Vercel deployment output stays compact.
 // ============================================================
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
-  const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
   const params: { lang: string; id: string }[] = [];
-  for (const lang of locales) {
-    for (const name of NAMES_DB) {
+  for (const name of NAMES_DB) {
+    for (const lang of getIndexableNameLocales(name.id)) {
       params.push({ lang, id: name.id });
     }
   }
@@ -68,7 +69,7 @@ function buildMetaTitle(nameLatn: string, nativeName: string, lang: string, rash
     case 'kn': return `${nameLatn} ಹೆಸರಿನ ಅರ್ಥ, ರಾಶಿ & ನಕ್ಷತ್ರ | ${nativeName} — Naamakaran`;
     case 'ml': return `${nameLatn} പേരിന്റെ അർത്ഥം, രാശി & നക്ഷത്രം | ${nativeName} — Naamakaran`;
     case 'pa': return `${nameLatn} ਨਾਮ ਦਾ ਅਰਥ, ਰਾਸ਼ੀ ਅਤੇ ਨਕਸ਼ਤਰ | ${nativeName} — Naamakaran`;
-    default:   return `${nameLatn} Name Meaning, Rashi & Nakshatra | Naamakaran`;
+    default: return `${nameLatn} Name Meaning, Rashi & Nakshatra | Naamakaran`;
   }
 }
 
@@ -88,7 +89,7 @@ function buildMetaDescription(
     case 'kn': return `${nameLatn} (${nativeName}) ಹೆಸರಿನ ಅರ್ಥ "${meaning}". ರಾಶಿ: ${rashiLocale}${nakStr ? `, ನಕ್ಷತ್ರ: ${nakStr}` : ''}. ${gender === 'Boy' ? 'ಗಂಡು' : gender === 'Girl' ? 'ಹೆಣ್ಣು' : 'ಯೂನಿಸೆಕ್ಸ್'} ಹೆಸರಿನ ವಿವರಗಳು — Naamakaran`;
     case 'ml': return `${nameLatn} (${nativeName}) പേരിന്റെ അർത്ഥം "${meaning}". രാശി: ${rashiLocale}${nakStr ? `, നക്ഷത്രം: ${nakStr}` : ''}. ${gender === 'Boy' ? 'ആൺകുട്ടി' : gender === 'Girl' ? 'പെൺകുട്ടി' : 'യൂണിസെക്സ്'} പേരിന്റെ വിശദ വിവരങ്ങൾ — Naamakaran`;
     case 'pa': return `${nameLatn} (${nativeName}) ਨਾਮ ਦਾ ਅਰਥ "${meaning}" ਹੈ। ਰਾਸ਼ੀ: ${rashiLocale}${nakStr ? `, ਨਕਸ਼ਤਰ: ${nakStr}` : ''}। ${gender === 'Boy' ? 'ਲੜਕੇ' : gender === 'Girl' ? 'ਲੜਕੀ' : 'ਯੂਨੀਸੈਕਸ'} ਦਾ ਨਾਮ — Naamakaran`;
-    default:   return `${nameLatn} (${nativeName}) means "${meaning}". Rashi: ${rashiLocale}${nakStr ? `, Nakshatra: ${nakStr}` : ''}. Hindu ${gender.toLowerCase()} name etymology & numerology.`;
+    default: return `${nameLatn} (${nativeName}) means "${meaning}". Rashi: ${rashiLocale}${nakStr ? `, Nakshatra: ${nakStr}` : ''}. Hindu ${gender.toLowerCase()} name etymology & numerology.`;
   }
 }
 
@@ -110,14 +111,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = reviewed
     ? `${nameData.name_latin} (${reviewed.spellingNative}) — ${reviewed.meaning}.`
     : buildMetaDescription(
-        nameData.name_latin,
-        nativeName,
-        nameData.meaning,
-        rashiLocale,
-        nameData.nakshatra,
-        nameData.gender,
-        lang,
-      );
+      nameData.name_latin,
+      nativeName,
+      nameData.meaning,
+      rashiLocale,
+      nameData.nakshatra,
+      nameData.gender,
+      lang,
+    );
   const url = `${CANONICAL_HOST}/${lang}/name/${id}`;
 
   // Human-gated indexing: English allowlisted names + hi/mr ONLY when translationReviewed === true
@@ -127,9 +128,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const languages: Record<string, string> | undefined = indexable
     ? {
-        'x-default': `${CANONICAL_HOST}/en/name/${id}`,
-        ...Object.fromEntries(indexableLocales.map((l) => [l, `${CANONICAL_HOST}/${l}/name/${id}`])),
-      }
+      'x-default': `${CANONICAL_HOST}/en/name/${id}`,
+      ...Object.fromEntries(indexableLocales.map((l) => [l, `${CANONICAL_HOST}/${l}/name/${id}`])),
+    }
     : undefined;
 
   const alternates = languages ? { canonical: url, languages } : { canonical: url };
@@ -169,7 +170,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NameDetailsPage({ params }: Props) {
   const { lang, id } = await params;
   const nameData = NAMES_DB.find((n) => n.id === id);
-  
+
   if (!nameData) {
     notFound();
   }
@@ -328,9 +329,9 @@ export default async function NameDetailsPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(termSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
-      
+
       <Navbar />
-      
+
       <main className="max-w-4xl mx-auto px-6 py-12">
         {/* Breadcrumb UI */}
         <nav className="text-sm text-gray-600 mb-8 flex items-center gap-2 flex-wrap">
@@ -398,7 +399,7 @@ export default async function NameDetailsPage({ params }: Props) {
           <p className="bg-amber-50/60 border-l-4 border-[#ff9933] rounded-r-xl px-5 py-4 mb-6 text-base text-[#3d0c02] font-medium leading-relaxed">
             {openingAnswer}
           </p>
-          
+
           {/* Qualifying Reviewed Native Section (Hindi / Marathi only when translationReviewed === true) */}
           {reviewed && (lang === 'hi' || lang === 'mr') && (
             <div className="bg-amber-50/70 rounded-xl p-6 mb-8 border border-amber-200">
@@ -502,7 +503,7 @@ export default async function NameDetailsPage({ params }: Props) {
               </ul>
             </div>
           </div>
-          
+
           {(nameData.cultural_context || nameData.spiritual_significance || nameData.etymologyRoot) && (
             <div className="mt-8 space-y-6">
               {nameData.etymologyRoot && (

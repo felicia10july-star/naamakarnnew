@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { NAKSHATRA_DATA, nakshatraToSlug, slugToNakshatra, RASHI_DATA, RashiKey } from '@/lib/astro';
 import { NAMES_DB, NameRecord } from '@/lib/names-db';
-import { CANONICAL_HOST, ALL_LOCALES, isNameIndexable, buildSeoRobotsAndAlternates, isLongtailPadaIndexable } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, INDEXABLE_LOCALES_NAKSHATRA, isNameIndexable, buildSeoRobotsAndAlternates, isLongtailPadaIndexable } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
 interface Props {
@@ -14,9 +14,11 @@ interface Props {
   }>;
 }
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
-  for (const lang of ALL_LOCALES) {
+  for (const lang of INDEXABLE_LOCALES_NAKSHATRA) {
     for (const nakshatra of NAKSHATRA_DATA) {
       params.push({ lang, slug: nakshatraToSlug(nakshatra.name) });
     }

@@ -3,13 +3,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { NEW_POSTS } from '@/lib/blog-posts';
-import { CANONICAL_HOST, buildSeoRobotsAndAlternates } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, ALL_LOCALES, INDEXABLE_LOCALES_BLOG, buildSeoRobotsAndAlternates } from '@/lib/seo/indexing';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
 
-const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_BLOG.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({
@@ -49,7 +49,7 @@ const BLOG_POSTS = [...OLD_BLOG_POSTS, ...NEW_BLOG_POSTS_ARR];
 
 export default async function BlogPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
-  if (!locales.includes(lang)) {
+  if (!(ALL_LOCALES as readonly string[]).includes(lang)) {
     notFound();
   }
 

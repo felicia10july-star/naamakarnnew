@@ -21,12 +21,15 @@ interface Props {
   }>;
 }
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const params: { lang: string; slug: string; pada: string }[] = [];
-  for (const lang of ALL_LOCALES) {
-    for (const nakshatra of NAKSHATRA_DATA) {
-      for (const pada of ['1', '2', '3', '4']) {
-        params.push({ lang, slug: nakshatraToSlug(nakshatra.name), pada });
+  for (const nakshatra of NAKSHATRA_DATA) {
+    const slug = nakshatraToSlug(nakshatra.name);
+    for (const pada of ['1', '2', '3', '4']) {
+      if (isLongtailPadaIndexable(slug, pada, 'en')) {
+        params.push({ lang: 'en', slug, pada });
       }
     }
   }

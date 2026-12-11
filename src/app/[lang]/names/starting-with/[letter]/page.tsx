@@ -6,7 +6,7 @@ import { NAMES_DB, NameRecord } from '@/lib/names-db';
 import { RASHI_DATA, NAKSHATRA_DATA, nakshatraToSlug, computeChaldeanBreakdown, RashiKey } from '@/lib/astro';
 import {
   CANONICAL_HOST,
-  ALL_LOCALES,
+  INDEXABLE_LOCALES_NAMES_HUB,
   buildSeoRobotsAndAlternates,
   isLetterIndexable,
   isNameIndexable,
@@ -25,11 +25,15 @@ const VALID_LETTERS = [
   'a', 'b', 'c', 'd', 'e', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'v', 'y', 'z',
 ];
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const params: { lang: string; letter: string }[] = [];
-  for (const lang of ALL_LOCALES) {
+  for (const lang of INDEXABLE_LOCALES_NAMES_HUB) {
     for (const letter of VALID_LETTERS) {
-      params.push({ lang, letter });
+      if (isLetterIndexable(letter, lang)) {
+        params.push({ lang, letter });
+      }
     }
   }
   return params;

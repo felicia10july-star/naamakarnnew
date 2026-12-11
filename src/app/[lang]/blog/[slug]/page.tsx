@@ -5,16 +5,18 @@ import type { Metadata } from 'next';
 import { ALL_BLOG_POSTS } from '@/lib/blog-posts';
 import ParentingResourcesSection from '@/components/ParentingResourcesSection';
 import JsonLdSchema, { buildBreadcrumbSchema } from '@/components/seo/JsonLdSchema';
-import { CANONICAL_HOST, buildSeoRobotsAndAlternates, isNameIndexable } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, INDEXABLE_LOCALES_BLOG, buildSeoRobotsAndAlternates, isNameIndexable } from '@/lib/seo/indexing';
 import { getBlogDatesAndAuthor, formatReadableDate, getAuthorHref } from '@/lib/authors';
 import { NAMES_DB, type NameRecord } from '@/lib/names-db';
 
 const POSTS = ALL_BLOG_POSTS;
 const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const params: { lang: string; slug: string }[] = [];
-  locales.forEach((lang) => {
+  INDEXABLE_LOCALES_BLOG.forEach((lang) => {
     Object.keys(POSTS).forEach((slug) => {
       params.push({ lang, slug });
     });

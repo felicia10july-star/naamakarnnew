@@ -3,10 +3,12 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import JsonLdSchema, { buildBreadcrumbSchema } from '@/components/seo/JsonLdSchema';
 import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate, getAuthorHref } from '@/lib/authors';
-import { CANONICAL_HOST, ALL_LOCALES, buildSeoRobotsAndAlternates, NAME_STATS } from '@/lib/seo/indexing';
+import { CANONICAL_HOST, INDEXABLE_LOCALES_LEGAL, buildSeoRobotsAndAlternates, NAME_STATS } from '@/lib/seo/indexing';
+
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return ALL_LOCALES.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_LEGAL.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

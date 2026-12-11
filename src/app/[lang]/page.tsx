@@ -7,6 +7,8 @@ import { RASHI_DATA, NAKSHATRA_DATA, nakshatraToSlug } from '@/lib/astro';
 import { NAMES_DB } from '@/lib/names-db';
 import {
   CANONICAL_HOST,
+  ALL_LOCALES,
+  INDEXABLE_LOCALES_HOME,
   NAME_STATS,
   isNameIndexable,
   buildSeoRobotsAndAlternates,
@@ -16,10 +18,10 @@ import { AUTHORS, DEFAULT_AUTHOR_SLUG, REAL_CONTENT_DATES, formatReadableDate } 
 import { NEW_POSTS } from '@/lib/blog-posts';
 import Link from 'next/link';
 
-const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return INDEXABLE_LOCALES_HOME.map((lang) => ({ lang }));
 }
 
 const TOTAL_NAMES_FMT = NAME_STATS.totalRecords.toLocaleString('en-US');
@@ -84,7 +86,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  if (!locales.includes(lang)) return {};
+  if (!(ALL_LOCALES as readonly string[]).includes(lang)) return {};
 
   const meta = LOCALE_META[lang] ?? LOCALE_META.en;
   const url = `${CANONICAL_HOST}/${lang}`;
@@ -130,7 +132,7 @@ export default async function HomePage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  if (!locales.includes(lang)) {
+  if (!(ALL_LOCALES as readonly string[]).includes(lang)) {
     notFound();
   }
 
