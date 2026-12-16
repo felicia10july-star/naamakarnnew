@@ -8,11 +8,9 @@ import ChatConsentGate from './ChatConsentGate';
 import ChatNameCardView from './ChatNameCard';
 import { CHAT_UI_STRINGS } from './chat-i18n';
 import InlineDobForm from './InlineDobForm';
-import { useSpeechSynthesis } from './useSpeechSynthesis';
 
 const SARLA_AVATAR_SRC = '/images/mrs-sarla-avatar.jpg';
 const BUBBLE_DISMISSED_KEY = 'naamakaran_sarla_bubble_dismissed';
-const VOICE_ENABLED_KEY = 'naamakaran_sarla_voice_enabled';
 
 function SarlaAvatar({
   sizeClass,
@@ -81,9 +79,7 @@ export default function AstroChatDrawer() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [showDobForm, setShowDobForm] = useState(false);
-  const speech = useSpeechSynthesis(language);
   const [numerologyDisplay, setNumerologyDisplay] =
     useState<BirthNumerologyDisplay | null>(null);
   const [input, setInput] = useState('');
@@ -123,9 +119,6 @@ export default function AstroChatDrawer() {
       }
       if (window.sessionStorage.getItem(BUBBLE_DISMISSED_KEY) === '1') {
         setBubbleDismissed(true);
-      }
-      if (window.sessionStorage.getItem(VOICE_ENABLED_KEY) === '1') {
-        setVoiceEnabled(true);
       }
     } catch {}
   }, []);
@@ -217,7 +210,6 @@ export default function AstroChatDrawer() {
   );
 
   const resetChatSession = () => {
-    speech.stop();
     setMessages([]);
     setTurnsUsed(0);
     setSession(null);
@@ -228,19 +220,6 @@ export default function AstroChatDrawer() {
         window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
       } catch {}
     }
-  };
-
-  const toggleVoice = () => {
-    setVoiceEnabled((prev) => {
-      const next = !prev;
-      if (!next) speech.stop();
-      if (typeof window !== 'undefined') {
-        try {
-          window.sessionStorage.setItem(VOICE_ENABLED_KEY, next ? '1' : '0');
-        } catch {}
-      }
-      return next;
-    });
   };
 
   const dismissBubble = (e: React.MouseEvent) => {
@@ -254,7 +233,6 @@ export default function AstroChatDrawer() {
   };
 
   const handleClose = () => {
-    speech.stop();
     setIsOpen(false);
   };
 
@@ -424,9 +402,6 @@ export default function AstroChatDrawer() {
           metaTag: currentMetaTag || undefined,
         },
       ]);
-      if (voiceEnabled && speech.supported) {
-        speech.speak(finalAssistantText, assistantId);
-      }
     } catch (err) {
       setStatusError(
         err instanceof Error ? err.message : 'Unable to reach assistant endpoint.'
@@ -509,7 +484,7 @@ export default function AstroChatDrawer() {
         <div className="flex items-center gap-2.5 min-w-0">
           <SarlaAvatar
             sizeClass="w-10 h-10"
-            speaking={isStreaming || speech.isSpeaking}
+            speaking={isStreaming}
           />
           <div className="min-w-0">
             <div className="font-extrabold text-sm leading-tight truncate">
@@ -521,24 +496,6 @@ export default function AstroChatDrawer() {
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {speech.supported && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              aria-pressed={voiceEnabled}
-              title={voiceEnabled ? labels.voiceOnLabel : labels.voiceOffLabel}
-              className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer flex items-center gap-1 transition-colors ${
-                voiceEnabled
-                  ? 'bg-amber-300 text-[#5a2200] border-amber-200'
-                  : 'bg-white/15 hover:bg-white/25 text-white border-white/20'
-              }`}
-            >
-              <span aria-hidden="true">{voiceEnabled ? '🔊' : '🔇'}</span>
-              <span className="hidden sm:inline">
-                {voiceEnabled ? labels.voiceOnLabel : labels.voiceOffLabel}
-              </span>
-            </button>
-          )}
           {messages.length > 0 && (
             <button
               type="button"
@@ -639,33 +596,13 @@ export default function AstroChatDrawer() {
                 <div className="flex items-start gap-2">
                   <SarlaAvatar
                     sizeClass="w-8 h-8"
-                    speaking={speech.speakingId === 'greeting'}
+                    speaking={false}
                   />
                   <div className="flex-1 text-xs text-[#3d0c02] bg-orange-50/90 border border-orange-200 rounded-2xl rounded-tl-sm p-3 leading-relaxed space-y-1.5 shadow-2xs">
                     <p className="m-0 font-semibold">{labels.emptyIntro}</p>
                     <p className="m-0 text-[10px] text-[#7d2e00]/80">
                       {labels.emptyPrivacyHint}
                     </p>
-                    {speech.supported && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          speech.speakingId === 'greeting'
-                            ? speech.stop()
-                            : speech.speak(labels.emptyIntro, 'greeting')
-                        }
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9e3c00] hover:underline bg-transparent border-none p-0 cursor-pointer"
-                      >
-                        <span aria-hidden="true">
-                          {speech.speakingId === 'greeting' ? '⏹' : '🔊'}
-                        </span>
-                        <span>
-                          {speech.speakingId === 'greeting'
-                            ? labels.stopListenLabel
-                            : labels.listenLabel}
-                        </span>
-                      </button>
-                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 pl-10">
@@ -691,7 +628,6 @@ export default function AstroChatDrawer() {
             {messages.map((m, idx) => {
               const isLastStreaming =
                 m.role === 'assistant' && isStreaming && idx === messages.length - 1;
-              const isThisSpeaking = speech.speakingId === m.id;
               return (
                 <div key={m.id} className="space-y-2">
                   {m.role === 'user' ? (
@@ -702,40 +638,15 @@ export default function AstroChatDrawer() {
                     <div className="flex items-start gap-2 mr-1">
                       <SarlaAvatar
                         sizeClass="w-7 h-7"
-                        speaking={isLastStreaming || isThisSpeaking}
+                        speaking={isLastStreaming}
                       />
                       <div className="flex-1 min-w-0 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-orange-50 border border-orange-100 text-[#3d0c02]">
                         {m.text || (isStreaming ? '...' : '')}
-                        <div className="mt-1.5 flex items-center justify-between gap-2">
-                          <span className="text-[10px] text-[#7d2e00]/80 font-semibold truncate">
-                            {m.metaTag || ''}
-                          </span>
-                          {speech.supported && m.text && !isLastStreaming && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                isThisSpeaking
-                                  ? speech.stop()
-                                  : speech.speak(m.text, m.id)
-                              }
-                              aria-label={
-                                isThisSpeaking
-                                  ? labels.stopListenLabel
-                                  : labels.listenLabel
-                              }
-                              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9e3c00] hover:underline bg-transparent border-none p-0 cursor-pointer shrink-0"
-                            >
-                              <span aria-hidden="true">
-                                {isThisSpeaking ? '⏹' : '🔊'}
-                              </span>
-                              <span>
-                                {isThisSpeaking
-                                  ? labels.stopListenLabel
-                                  : labels.listenLabel}
-                              </span>
-                            </button>
-                          )}
-                        </div>
+                        {m.metaTag && (
+                          <div className="mt-1.5 text-[10px] text-[#7d2e00]/80 font-semibold truncate">
+                            {m.metaTag}
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}

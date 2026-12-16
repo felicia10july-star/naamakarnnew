@@ -7,10 +7,6 @@ export interface ChatUiStrings {
   closeLabel: string;
   dismissBubbleLabel: string;
   proactiveGreeting: string;
-  voiceOnLabel: string;
-  voiceOffLabel: string;
-  listenLabel: string;
-  stopListenLabel: string;
   clientComputeSubtitle: string;
   dobToggleCompute: string;
   dobToggleUpdate: string;
@@ -55,10 +51,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'Dismiss greeting',
     proactiveGreeting:
       "Namaste! I am Mrs. Sarla. Do you want to know more about your child's future?",
-    voiceOnLabel: 'Voice On',
-    voiceOffLabel: 'Voice',
-    listenLabel: 'Listen',
-    stopListenLabel: 'Stop',
     clientComputeSubtitle: 'Client-Compute · Zero Birth PII Stored',
     dobToggleCompute: 'Add Birth Details',
     dobToggleUpdate: 'Update Birth Details',
@@ -103,10 +95,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'संदेश बंद करें',
     proactiveGreeting:
       'नमस्ते! मैं श्रीमती सरला हूँ। क्या आप अपने बच्चे के भविष्य के बारे में जानना चाहते हैं?',
-    voiceOnLabel: 'आवाज़ चालू',
-    voiceOffLabel: 'सुनें',
-    listenLabel: 'सुनें',
-    stopListenLabel: 'रोकें',
     clientComputeSubtitle: 'ब्राउज़र-गणना · जन्म डेटा सर्वर पर नहीं',
     dobToggleCompute: 'जन्म विवरण जोड़ें',
     dobToggleUpdate: 'जन्म विवरण बदलें',
@@ -151,10 +139,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'மூடு',
     proactiveGreeting:
       'வணக்கம்! நான் திருமதி சரளா. உங்கள் குழந்தையின் எதிர்காலம் பற்றி அறிய விரும்புகிறீர்களா?',
-    voiceOnLabel: 'குரல்',
-    voiceOffLabel: 'கேள்',
-    listenLabel: 'கேள்',
-    stopListenLabel: 'நிறுத்து',
     clientComputeSubtitle: 'உலாவி கணக்கீடு · தரவு சேமிக்கப்படாது',
     dobToggleCompute: 'பிறந்த விவரம் சேர்',
     dobToggleUpdate: 'விவரம் மாற்று',
@@ -198,10 +182,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'మూసివేయి',
     proactiveGreeting:
       'నమస్తే! నేను శ్రీమతి సరళను. మీ బిడ్డ భవిష్యత్తు గురించి తెలుసుకోవాలనుకుంటున్నారా?',
-    voiceOnLabel: 'వాయిస్',
-    voiceOffLabel: 'వినండి',
-    listenLabel: 'వినండి',
-    stopListenLabel: 'ఆపండి',
     clientComputeSubtitle: 'బ్రౌజర్ గణన · డేటా నిల్వ చేయబడదు',
     dobToggleCompute: 'పుట్టిన వివరాలు చేర్చు',
     dobToggleUpdate: 'వివరాలు మార్చు',
@@ -245,10 +225,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'ಮುಚ್ಚಿ',
     proactiveGreeting:
       'ನಮಸ್ತೆ! ನಾನು ಶ್ರೀಮತಿ ಸರಳಾ. ನಿಮ್ಮ ಮಗುವಿನ ಭವಿಷ್ಯದ ಬಗ್ಗೆ ತಿಳಿಯಲು ಬಯಸುವಿರಾ?',
-    voiceOnLabel: 'ಧ್ವನಿ',
-    voiceOffLabel: 'ಆಲಿಸಿ',
-    listenLabel: 'ಆಲಿಸಿ',
-    stopListenLabel: 'ನಿಲ್ಲಿಸಿ',
     clientComputeSubtitle: 'ಬ್ರೌಸರ್ ಗಣನೆ · ಡೇಟಾ ಸಂಗ್ರಹವಿಲ್ಲ',
     dobToggleCompute: 'ಜನ್ಮ ವಿವರ ಸೇರಿಸಿ',
     dobToggleUpdate: 'ವಿವರ ಬದಲಾಯಿಸಿ',
@@ -292,10 +268,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'അടയ്ക്കുക',
     proactiveGreeting:
       'നമസ്തേ! ഞാൻ ശ്രീമതി സരളയാണ്. നിങ്ങളുടെ കുഞ്ഞിന്റെ ഭാവിയെക്കുറിച്ച് അറിയാൻ ആഗ്രഹമുണ്ടോ?',
-    voiceOnLabel: 'ശബ്ദം',
-    voiceOffLabel: 'കേൾക്കുക',
-    listenLabel: 'കേൾക്കുക',
-    stopListenLabel: 'നിർത്തുക',
     clientComputeSubtitle: 'ബ്രൗസർ ഗണന · വിവരങ്ങൾ സൂക്ഷിക്കില്ല',
     dobToggleCompute: 'ജനന വിവരങ്ങൾ ചേർക്കുക',
     dobToggleUpdate: 'വിവരങ്ങൾ മാറ്റുക',
@@ -339,10 +311,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'বন্ধ করুন',
     proactiveGreeting:
       'নমস্তে! আমি শ্রীমতী সরলা। আপনি কি আপনার সন্তানের ভবিষ্যৎ সম্পর্কে জানতে চান?',
-    voiceOnLabel: 'কণ্ঠ',
-    voiceOffLabel: 'শুনুন',
-    listenLabel: 'শুনুন',
-    stopListenLabel: 'থামান',
     clientComputeSubtitle: 'ব্রাউজার গণনা · কোনো ডেটা সংরক্ষিত নয়',
     dobToggleCompute: 'জন্ম বিবরণ যোগ করুন',
     dobToggleUpdate: 'বিবরণ পরিবর্তন করুন',
@@ -386,10 +354,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'બંધ કરો',
     proactiveGreeting:
       'નમસ્તે! હું શ્રીમતી સરલા છું. શું તમે તમારા બાળકના ભવિષ્ય વિશે જાણવા માંગો છો?',
-    voiceOnLabel: 'અવાજ',
-    voiceOffLabel: 'સાંભળો',
-    listenLabel: 'સાંભળો',
-    stopListenLabel: 'રોકો',
     clientComputeSubtitle: 'બ્રાઉઝર ગણતરી · ડેટા સાચવાતો નથી',
     dobToggleCompute: 'જન્મ વિગત ઉમેરો',
     dobToggleUpdate: 'વિગત બદલો',
@@ -433,10 +397,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'ਬੰਦ ਕਰੋ',
     proactiveGreeting:
       'ਨਮਸਤੇ! ਮੈਂ ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ ਹਾਂ। ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਬੱਚੇ ਦੇ ਭਵਿੱਖ ਬਾਰੇ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹੋ?',
-    voiceOnLabel: 'ਆਵਾਜ਼',
-    voiceOffLabel: 'ਸੁਣੋ',
-    listenLabel: 'ਸੁਣੋ',
-    stopListenLabel: 'ਰੋਕੋ',
     clientComputeSubtitle: 'ਬ੍ਰਾਊਜ਼ਰ ਗਣਨਾ · ਕੋਈ ਡਾਟਾ ਸਟੋਰ ਨਹੀਂ',
     dobToggleCompute: 'ਜਨਮ ਵੇਰਵਾ ਜੋੜੋ',
     dobToggleUpdate: 'ਵੇਰਵਾ ਬਦਲੋ',
@@ -480,10 +440,6 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     dismissBubbleLabel: 'बंद करा',
     proactiveGreeting:
       'नमस्ते! मी श्रीमती सरला आहे. तुम्हाला तुमच्या बाळाच्या भविष्याबद्दल जाणून घ्यायचे आहे का?',
-    voiceOnLabel: 'आवाज चालू',
-    voiceOffLabel: 'ऐका',
-    listenLabel: 'ऐका',
-    stopListenLabel: 'थांबवा',
     clientComputeSubtitle: 'ब्राउझर गणना · माहिती साठवली जात नाही',
     dobToggleCompute: 'जन्म तपशील जोडा',
     dobToggleUpdate: 'तपशील बदला',

@@ -8,14 +8,12 @@ import {
 } from '@/lib/milan-compatibility';
 import InlineCoupleForm from './InlineCoupleForm';
 import MarkdownText from './MarkdownText';
-import { useSpeechSynthesis } from './useSpeechSynthesis';
 
 const MILAN_AVATAR_SRC = '/images/milan-avatar.jpg';
 const MILAN_SESSION_KEY = 'naamakaran_milan_session';
 const MILAN_HISTORY_KEY = 'naamakaran_milan_history';
 const MILAN_DISPLAY_KEY = 'naamakaran_milan_couple_local';
 const MILAN_BUBBLE_DISMISSED_KEY = 'naamakaran_milan_bubble_dismissed';
-const MILAN_VOICE_KEY = 'naamakaran_milan_voice_enabled';
 const MILAN_CONSENT_KEY = 'naamakaran_milan_consent_accepted';
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
@@ -151,11 +149,9 @@ export default function MilanChatWidget({
 }) {
   const isInline = mode === 'inline';
   const { language } = useAppContext();
-  const speech = useSpeechSynthesis(language, 'male');
 
   const [isOpen, setIsOpen] = useState(isInline);
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [milanConsent, setMilanConsent] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
   const [showCoupleForm, setShowCoupleForm] = useState(isInline);
@@ -199,9 +195,6 @@ export default function MilanChatWidget({
       }
       if (window.sessionStorage.getItem(MILAN_BUBBLE_DISMISSED_KEY) === '1') {
         setBubbleDismissed(true);
-      }
-      if (window.sessionStorage.getItem(MILAN_VOICE_KEY) === '1') {
-        setVoiceEnabled(true);
       }
       if (window.sessionStorage.getItem(MILAN_CONSENT_KEY) === '1') {
         setMilanConsent(true);
@@ -306,7 +299,6 @@ export default function MilanChatWidget({
   );
 
   const resetChatSession = () => {
-    speech.stop();
     setMessages([]);
     setTurnsUsed(0);
     setSession(null);
@@ -317,19 +309,6 @@ export default function MilanChatWidget({
         window.sessionStorage.removeItem(MILAN_SESSION_KEY);
       } catch {}
     }
-  };
-
-  const toggleVoice = () => {
-    setVoiceEnabled((prev) => {
-      const next = !prev;
-      if (!next) speech.stop();
-      if (typeof window !== 'undefined') {
-        try {
-          window.sessionStorage.setItem(MILAN_VOICE_KEY, next ? '1' : '0');
-        } catch {}
-      }
-      return next;
-    });
   };
 
   const dismissBubble = (e: React.MouseEvent) => {
@@ -343,7 +322,6 @@ export default function MilanChatWidget({
   };
 
   const handleClose = () => {
-    speech.stop();
     setIsOpen(false);
   };
 
@@ -371,9 +349,6 @@ export default function MilanChatWidget({
         metaTag: `Traditional Index · ${result.context.compatibilityScorePercent}%`,
       },
     ]);
-    if (voiceEnabled && speech.supported) {
-      speech.speak(readingText, readingId);
-    }
   };
 
   const sendMessageText = async (rawText: string) => {
@@ -506,9 +481,6 @@ export default function MilanChatWidget({
         ...nextHistory,
         { id: assistantId, role: 'assistant', text: finalText, metaTag: currentMetaTag || undefined },
       ]);
-      if (voiceEnabled && speech.supported) {
-        speech.speak(finalText, assistantId);
-      }
     } catch (err) {
       setStatusError(err instanceof Error ? err.message : 'Unable to reach Milan right now.');
       persistMessages(nextHistory);
@@ -601,7 +573,7 @@ export default function MilanChatWidget({
       {/* Header */}
       <div className="bg-gradient-to-r from-[#6d1933] via-[#4c2b4f] to-[#1f2f46] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <MilanAvatar sizeClass="w-10 h-10" speaking={isStreaming || speech.isSpeaking} />
+          <MilanAvatar sizeClass="w-10 h-10" speaking={isStreaming} />
           <div className="min-w-0">
             <div className="font-extrabold text-sm leading-tight truncate">
               Milan — Marriage &amp; Compatibility
@@ -619,22 +591,6 @@ export default function MilanChatWidget({
             >
               Full Page
             </a>
-          )}
-          {speech.supported && (
-            <button
-              type="button"
-              onClick={toggleVoice}
-              aria-pressed={voiceEnabled}
-              title={voiceEnabled ? 'Voice On' : 'Voice'}
-              className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer flex items-center gap-1 transition-colors ${
-                voiceEnabled
-                  ? 'bg-amber-300 text-[#1f2f46] border-amber-200'
-                  : 'bg-white/15 hover:bg-white/25 text-white border-white/20'
-              }`}
-            >
-              <span aria-hidden="true">{voiceEnabled ? '🔊' : '🔇'}</span>
-              <span className="hidden sm:inline">{voiceEnabled ? 'Voice On' : 'Voice'}</span>
-            </button>
           )}
           {messages.length > 0 && (
             <button
@@ -714,7 +670,7 @@ export default function MilanChatWidget({
             <div className="flex items-start gap-2.5">
               <MilanAvatar
                 sizeClass="w-8 h-8"
-                speaking={speech.speakingId === 'milan_greeting'}
+                speaking={false}
               />
               <div className="flex-1 text-xs bg-white border border-rose-100 text-[#1f2f46] rounded-2xl rounded-tl-sm p-3.5 leading-relaxed space-y-1.5 shadow-2xs">
                 <p className="m-0 font-semibold">{MILAN_OPENING_GREETING}</p>
@@ -723,24 +679,6 @@ export default function MilanChatWidget({
                   <li>Both partners&apos; Dates of Birth (DD/MM/YYYY)</li>
                   <li>Duration of your relationship (how long you have been together)</li>
                 </ol>
-                {speech.supported && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speech.speakingId === 'milan_greeting'
-                        ? speech.stop()
-                        : speech.speak(MILAN_OPENING_GREETING, 'milan_greeting')
-                    }
-                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7b1e3a] hover:underline bg-transparent border-none p-0 cursor-pointer"
-                  >
-                    <span aria-hidden="true">
-                      {speech.speakingId === 'milan_greeting' ? '⏹' : '🔊'}
-                    </span>
-                    <span>
-                      {speech.speakingId === 'milan_greeting' ? 'Stop' : 'Listen'}
-                    </span>
-                  </button>
-                )}
               </div>
             </div>
             {milanConsent && (
@@ -769,7 +707,6 @@ export default function MilanChatWidget({
         {messages.map((m, idx) => {
           const isLastStreaming =
             m.role === 'assistant' && isStreaming && idx === messages.length - 1;
-          const isThisSpeaking = speech.speakingId === m.id;
           return (
             <div key={m.id} className="space-y-2">
               {m.role === 'user' ? (
@@ -780,7 +717,7 @@ export default function MilanChatWidget({
                 <div className="flex items-start gap-2.5 mr-1">
                   <MilanAvatar
                     sizeClass="w-7 h-7"
-                    speaking={isLastStreaming || isThisSpeaking}
+                    speaking={isLastStreaming}
                   />
                   <div className="flex-1 min-w-0 rounded-2xl rounded-tl-sm px-4 py-3 text-xs bg-white border border-rose-100 text-[#1f2f46] shadow-2xs">
                     {m.text ? (
@@ -788,24 +725,11 @@ export default function MilanChatWidget({
                     ) : isStreaming ? (
                       <span>...</span>
                     ) : null}
-                    <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-[#6d3b4c] font-semibold truncate">
-                        {m.metaTag || ''}
-                      </span>
-                      {speech.supported && m.text && !isLastStreaming && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            isThisSpeaking ? speech.stop() : speech.speak(m.text, m.id)
-                          }
-                          aria-label={isThisSpeaking ? 'Stop' : 'Listen'}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7b1e3a] hover:underline bg-transparent border-none p-0 cursor-pointer shrink-0"
-                        >
-                          <span aria-hidden="true">{isThisSpeaking ? '⏹' : '🔊'}</span>
-                          <span>{isThisSpeaking ? 'Stop' : 'Listen'}</span>
-                        </button>
-                      )}
-                    </div>
+                    {m.metaTag && (
+                      <div className="mt-2 pt-1.5 border-t border-slate-100 text-[10px] text-[#6d3b4c] font-semibold truncate">
+                        {m.metaTag}
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
