@@ -567,31 +567,23 @@ export default function MilanChatWidget({
       className={
         isInline
           ? 'w-full flex flex-col bg-white rounded-3xl border border-rose-200/80 shadow-xl overflow-hidden'
-          : 'fixed bottom-4 left-4 z-50 w-[min(94vw,430px)] max-h-[88vh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
+          : 'fixed bottom-4 left-4 z-50 w-[min(95vw,460px)] max-h-[88vh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
       }
     >
-      {/* Header */}
-      <div className="bg-gradient-to-r from-[#6d1933] via-[#4c2b4f] to-[#1f2f46] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* Header — full title & role visible without ellipsis truncation */}
+      <div className="bg-gradient-to-r from-[#6d1933] via-[#4c2b4f] to-[#1f2f46] text-white px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <MilanAvatar sizeClass="w-10 h-10" speaking={isStreaming} />
           <div className="min-w-0">
-            <div className="font-extrabold text-sm leading-tight truncate">
+            <div className="font-extrabold text-[13.5px] sm:text-sm leading-snug">
               Milan — Marriage &amp; Compatibility
             </div>
-            <div className="text-[10.5px] font-semibold text-amber-100 truncate">
+            <div className="text-[10px] sm:text-[10.5px] font-semibold text-amber-100 leading-tight">
               Vedic Relationship Astrologer &amp; Numerologist
             </div>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {!isInline && (
-            <a
-              href={openPageHref}
-              className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold no-underline hidden sm:inline-block"
-            >
-              Full Page
-            </a>
-          )}
           {messages.length > 0 && (
             <button
               type="button"
@@ -606,7 +598,7 @@ export default function MilanChatWidget({
               type="button"
               onClick={handleClose}
               aria-label="Close Milan chat"
-              className="min-w-[32px] min-h-[32px] rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm border-none cursor-pointer flex items-center justify-center"
+              className="min-w-[30px] min-h-[30px] rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm border-none cursor-pointer flex items-center justify-center"
             >
               ✕
             </button>
@@ -641,7 +633,16 @@ export default function MilanChatWidget({
             </span>
           )}
         </div>
-        <button
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!isInline && (
+            <a
+              href={openPageHref}
+              className="px-2 py-1 rounded-full bg-white hover:bg-rose-50 text-[#7b1e3a] font-bold text-[10px] border border-rose-200 no-underline"
+            >
+              Full Page
+            </a>
+          )}
+          <button
           type="button"
           onClick={() => setShowCoupleForm((prev) => !prev)}
           className="px-2.5 py-1 rounded-full bg-white hover:bg-rose-50 text-[#7b1e3a] font-bold text-[10px] border border-rose-300 cursor-pointer shrink-0"
@@ -652,6 +653,7 @@ export default function MilanChatWidget({
             ? 'Update Couple'
             : 'Check Compatibility'}
         </button>
+        </div>
       </div>
 
       {/* Body — unclipped in inline mode so the entire Couple Compatibility form is immediately visible */}
