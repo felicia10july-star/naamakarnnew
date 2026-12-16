@@ -198,6 +198,38 @@ export default async function HomePage({
           <PhysicsEngine />
         </div>
 
+        {/* ── Featured Standalone Guide: Milan (Marriage & Compatibility) ── */}
+        <section className="max-w-6xl mx-auto px-4 pt-4 pb-2">
+          <Link
+            href="/en/milan"
+            className="flex flex-col sm:flex-row items-center gap-5 bg-gradient-to-r from-[#6d1933] via-[#4c2b4f] to-[#1f2f46] text-white rounded-2xl p-5 sm:p-6 shadow-md hover:shadow-lg transition-all no-underline border border-amber-300/40"
+          >
+            <div className="shrink-0 rounded-full p-[2.5px] bg-gradient-to-tr from-[#d49a3a] to-[#f4d48c]">
+              <img
+                src="/images/milan-avatar.jpg"
+                alt="Milan — Indian wedding couple compatibility guide"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-[50%_26%] block bg-amber-50"
+              />
+            </div>
+            <div className="flex-1 text-center sm:text-left space-y-1">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                {isHi ? 'अलग संबंध एवं विवाह मार्गदर्शक' : 'Independent Relationship & Marriage Guide'}
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold m-0 text-white">
+                {isHi ? '💞 मिलन (विवाह एवं अनुकूलता)' : '💞 Milan (Marriage & Compatibility)'}
+              </h2>
+              <p className="text-xs sm:text-sm text-rose-50/90 m-0 leading-relaxed">
+                {isHi
+                  ? 'दोनों साथियों के मूलांक, भाग्यांक, नामांक और विवाह अनुकूलता को अपने ब्राउज़र में निजी रूप से जानें।'
+                  : "Explore both partners' Moolank, Bhagyank, Chaldean Namank, bond strength, and marriage outlook privately in your browser."}
+              </p>
+            </div>
+            <span className="shrink-0 px-4 py-2 rounded-full bg-amber-300 text-[#1f2f46] font-extrabold text-xs sm:text-sm">
+              {isHi ? 'अनुकूलता देखें →' : 'Open Milan →'}
+            </span>
+          </Link>
+        </section>
+
         {/* ── Crawlable Rashi hub section ── */}
         <section className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center justify-between mb-4">

@@ -111,7 +111,7 @@ export default function sitemap({ id }: { id: SitemapId }): MetadataRoute.Sitema
       entries.push(entry(`/${locale}/kundli`, LASTMOD.tools, 0.9, 'monthly'));
     }
 
-    const legalPaths = ['/tools', '/methodology', '/press', '/about', '/contact', '/editorial-policy', '/privacy', '/terms'];
+    const legalPaths = ['/milan', '/tools', '/methodology', '/press', '/about', '/contact', '/editorial-policy', '/privacy', '/terms'];
     for (const path of legalPaths) {
       for (const locale of INDEXABLE_LOCALES_LEGAL) {
         entries.push(entry(`/${locale}${path}`, LASTMOD.legal, 0.5, 'yearly'));

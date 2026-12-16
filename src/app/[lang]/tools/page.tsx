@@ -49,6 +49,14 @@ const TOOL_CARDS = [
     cta: 'Blend Parents Names →',
   },
   {
+    href: '/en/milan',
+    icon: '💍',
+    title: 'Milan (Marriage & Compatibility)',
+    badge: 'Separate Relationship Guide',
+    desc: 'Independent Ank Shastra compatibility & marriage outlook tool computing both partners’ Moolank, Bhagyank, Chaldean Namank, and Personal Years privately in-browser.',
+    cta: 'Open Milan Compatibility →',
+  },
+  {
     href: '/en/names',
     icon: '📖',
     title: 'A–Z Vedic Baby Name Explorer',

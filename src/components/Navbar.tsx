@@ -30,6 +30,7 @@ const LINKS: NavLink[] = [
   { href: '/',                                  en: '🏠 Home',               hi: '🏠 होम',                 ta: '🏠 முகப்பு',            te: '🏠 హోమ్',              kn: '🏠 ಮನೆ',                ml: '🏠 ഹോം',               bn: '🏠 হোম',               gu: '🏠 હોમ',              pa: '🏠 ਹੋਮ',            mr: '🏠 होम'               },
   { href: '/name-starting-letter-by-dob-time', en: '✨ Letters by DOB',     hi: '✨ जन्म तिथि से अक्षर',    ta: '✨ பிறந்த தேதி எழுத்து', te: '✨ పుట్టిన తేదీ అక్షరం',  kn: '✨ ದಿನಾಂಕದಿಂದ ಅಕ್ಷರ',  ml: '✨ ജനന തീയതി അക്ഷരം',   bn: '✨ জন্ম তারিখের অক্ষর',  gu: '✨ જન્મ તારીખથી અક્ષર', pa: '✨ ਜਨਮ ਮਿਤੀ ਤੋਂ ਅੱਖਰ', mr: '✨ जन्म तारखेवरून अक्षर' },
   { href: '/combine-parents-names',             en: '🧬 Combine Names',      hi: '🧬 नाम जोड़ें',         ta: '🧬 பெயர் சேர்க்க',     te: '🧬 పేర్లు కలపండి',      kn: '🧬 ಹೆಸರು ಸೇರಿಸಿ',      ml: '🧬 പേര് ചേർക്കുക',       bn: '🧬 নাম মেলান',         gu: '🧬 નામ જોડો',          pa: '🧬 ਨਾਮ ਜੋੜੋ',        mr: '🧬 नाव जोडा'       },
+  { href: '/milan',                             en: '💞 Milan (Marriage & Compatibility)', hi: '💞 मिलन (विवाह एवं अनुकूलता)', ta: '💞 மிலன் (திருமணம்)', te: '💞 మిలన్ (వివాహం)', kn: '💞 ಮಿಲನ್ (ವಿವಾಹ)', ml: '💞 മിലൻ (വിവാഹം)', bn: '💞 মিলন (বিবাহ)', gu: '💞 મિલન (લગ્ન)', pa: '💞 ਮਿਲਨ (ਵਿਆਹ)', mr: '💞 मिलन (विवाह)' },
   { href: '/names',                             en: '🔤 Names (A–Z)',        hi: '🔤 नाम (A–Z)',           ta: '🔤 பெயர்கள் (A–Z)',      te: '🔤 పేర్లు (A–Z)',       kn: '🔤 ಹೆಸರುಗಳು (A–Z)',     ml: '🔤 പേരുകൾ (A–Z)',       bn: '🔤 নাম (A–Z)',         gu: '🔤 નામો (A–Z)',       pa: '🔤 ਨਾਮ (A–Z)',       mr: '🔤 नावे (A–Z)'        },
   { href: '/rashi',                             en: '🔭 By Rashi',           hi: '🔭 राशि अनुसार',         ta: '🔭 ராசி',              te: '🔭 రాశి',              kn: '🔭 ರಾಶಿ',               ml: '🔭 രാശി',              bn: '🔭 রাশি',              gu: '🔭 રાશિ',             pa: '🔭 ਰਾਸ਼ੀ',          mr: '🔭 राशी'              },
   { href: '/nakshatra',                         en: '⭐ By Nakshatra',       hi: '⭐ नक्षत्र अनुसार',      ta: '⭐ நட்சத்திரம்',        te: '⭐ నక్షత్రం',           kn: '⭐ ನಕ್ಷತ್ರ',            ml: '⭐ ನಕ್ಷത്രം',           bn: '⭐ নক্ষত্র',          gu: '⭐ નક્ષત્ર',          pa: '⭐ ਨਕਸ਼ਤਰ',          mr: '⭐ नक्षत्र'           },
@@ -82,11 +83,10 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={getLocalizedHref(link.href)}
-                className={`relative font-bold text-sm rounded-full px-3 py-2 transition-all no-underline whitespace-nowrap flex items-center gap-1.5 ${
-                  isHighlight
-                    ? 'bg-gradient-to-r from-orange-500/10 via-rose-500/15 to-amber-500/15 border-2 border-orange-400 text-[#cc5200] hover:border-rose-500 hover:scale-105 shadow-sm hover:shadow-md'
-                    : 'text-[#5a2200] bg-white/75 border border-orange-200 hover:border-orange-400 hover:text-[#cc5200]'
-                }`}
+                className={`relative font-bold text-sm rounded-full px-3 py-2 transition-all no-underline whitespace-nowrap flex items-center gap-1.5 ${isHighlight
+                  ? 'bg-gradient-to-r from-orange-500/10 via-rose-500/15 to-amber-500/15 border-2 border-orange-400 text-[#cc5200] hover:border-rose-500 hover:scale-105 shadow-sm hover:shadow-md'
+                  : 'text-[#5a2200] bg-white/75 border border-orange-200 hover:border-orange-400 hover:text-[#cc5200]'
+                  }`}
               >
                 <span>{getLinkLabel(link, language)}</span>
                 {isHighlight && (
@@ -140,11 +140,10 @@ export default function Navbar() {
                       setLanguage(code);
                       setLangDropdownOpen(false);
                     }}
-                    className={`px-4 py-2 text-sm font-bold no-underline transition-colors flex items-center justify-between ${
-                      language === code
-                        ? 'bg-orange-100 text-[#9e3c00]'
-                        : 'text-[#5a2200] hover:bg-orange-50 hover:text-[#9e3c00]'
-                    }`}
+                    className={`px-4 py-2 text-sm font-bold no-underline transition-colors flex items-center justify-between ${language === code
+                      ? 'bg-orange-100 text-[#9e3c00]'
+                      : 'text-[#5a2200] hover:bg-orange-50 hover:text-[#9e3c00]'
+                      }`}
                   >
                     <span>{LANGUAGE_LABELS[code]}</span>
                     <span className="text-xs text-gray-600 uppercase">{code}</span>
@@ -179,11 +178,10 @@ export default function Navbar() {
               <Link
                 key={l.href}
                 href={getLocalizedHref(l.href)}
-                className={`font-bold no-underline py-2.5 border-b border-orange-50 flex items-center justify-between ${
-                  isHighlight
-                    ? 'text-[#9e3c00] bg-orange-50/80 px-3 rounded-xl border border-orange-300'
-                    : 'text-[#5a2200]'
-                }`}
+                className={`font-bold no-underline py-2.5 border-b border-orange-50 flex items-center justify-between ${isHighlight
+                  ? 'text-[#9e3c00] bg-orange-50/80 px-3 rounded-xl border border-orange-300'
+                  : 'text-[#5a2200]'
+                  }`}
                 onClick={() => setMobileOpen(false)}
               >
                 <span>{getLinkLabel(l, language)}</span>
@@ -221,11 +219,10 @@ export default function Navbar() {
                       setLanguage(code);
                       setMobileOpen(false);
                     }}
-                    className={`text-xs font-bold py-2 px-3 rounded-lg border text-left transition-all no-underline ${
-                      language === code
-                        ? 'bg-[#9e3c00] text-white border-[#9e3c00]'
-                        : 'bg-orange-50 text-[#5a2200] border-orange-200 hover:border-orange-400'
-                    }`}
+                    className={`text-xs font-bold py-2 px-3 rounded-lg border text-left transition-all no-underline ${language === code
+                      ? 'bg-[#9e3c00] text-white border-[#9e3c00]'
+                      : 'bg-orange-50 text-[#5a2200] border-orange-200 hover:border-orange-400'
+                      }`}
                   >
                     {LANGUAGE_LABELS[code]}
                   </Link>

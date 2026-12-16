@@ -5,14 +5,12 @@ import AstroChatDrawer from './AstroChatDrawer';
 import MilanChatWidget from './MilanChatWidget';
 
 const MILAN_PAGE_PATTERN = /\/milan(\/|$)/i;
-const COUPLE_ROUTE_PATTERN =
-  /\/(combine-parents-names|couple-name-generator|parents-name-combiner|baby-name-combiner|name-blender)(\/|$)/i;
 
 /**
- * Decouples the two independent guides by route with zero shared switcher or cross-mentions:
- * - `/[lang]/milan` renders Milan inline directly on the page (no floating overlay).
- * - Couple / love routes render Milan's independent floating widget alone.
- * - All other routes render Mrs. Sarla's independent floating widget alone.
+ * Renders completely separate, independent floating widgets across the website:
+ * - On `/[lang]/milan`, Milan is rendered inline directly on the page (no overlapping floaters).
+ * - On all other pages, **Milan** sits bottom-left and **Mrs. Sarla** sits bottom-right with
+ *   completely independent state, storage, UI, and copy.
  */
 export default function ChatWidgetRouter() {
   const pathname = usePathname() || '';
@@ -20,8 +18,11 @@ export default function ChatWidgetRouter() {
   if (MILAN_PAGE_PATTERN.test(pathname)) {
     return null;
   }
-  if (COUPLE_ROUTE_PATTERN.test(pathname)) {
-    return <MilanChatWidget mode="floating" />;
-  }
-  return <AstroChatDrawer />;
+
+  return (
+    <>
+      <MilanChatWidget mode="floating" />
+      <AstroChatDrawer />
+    </>
+  );
 }

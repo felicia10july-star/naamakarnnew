@@ -162,6 +162,7 @@ export default function SeoContentServer({ lang }: Props) {
                 <li><Link href={resolveIndexableNavHref('/name-starting-letter-by-dob-time', lang)} className="text-[#5a2200] hover:text-[#9e3c00] py-1 inline-block no-underline">Letters by DOB</Link></li>
                 <li><Link href="/en/kundli" className="text-[#5a2200] hover:text-[#9e3c00] py-1 inline-block no-underline">Janam Kundli Tool</Link></li>
                 <li><Link href="/en/combine-parents-names" className="text-[#5a2200] hover:text-[#9e3c00] py-1 inline-block no-underline">Combine Parents Names</Link></li>
+                <li><Link href="/en/milan" className="text-[#7b1e3a] font-bold hover:text-[#5e162b] py-1 inline-block no-underline">💞 Milan (Marriage &amp; Compatibility)</Link></li>
                 <li><Link href="/en/blog" className="text-[#5a2200] hover:text-[#9e3c00] py-1 inline-block no-underline">Vedic Blog</Link></li>
               </ul>
             </div>

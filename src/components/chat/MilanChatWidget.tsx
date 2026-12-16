@@ -6,8 +6,8 @@ import {
   type CoupleDisplayResult,
   formatMilanOfflineReading,
 } from '@/lib/milan-compatibility';
-import ChatConsentGate from './ChatConsentGate';
 import InlineCoupleForm from './InlineCoupleForm';
+import MarkdownText from './MarkdownText';
 import { useSpeechSynthesis } from './useSpeechSynthesis';
 
 const MILAN_AVATAR_SRC = '/images/milan-avatar.jpg';
@@ -16,12 +16,13 @@ const MILAN_HISTORY_KEY = 'naamakaran_milan_history';
 const MILAN_DISPLAY_KEY = 'naamakaran_milan_couple_local';
 const MILAN_BUBBLE_DISMISSED_KEY = 'naamakaran_milan_bubble_dismissed';
 const MILAN_VOICE_KEY = 'naamakaran_milan_voice_enabled';
+const MILAN_CONSENT_KEY = 'naamakaran_milan_consent_accepted';
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
 const MILAN_OPENING_GREETING =
   "Namaste! Welcome to Milan. Do you want to know what the stars and numbers reveal about your relationship's future and your chances of getting married?";
 const MILAN_BUBBLE_TEXT =
-  "Namaste! Welcome to Milan. Want to explore your relationship's future & marriage compatibility?";
+  'Namaste! Welcome to Milan. Want to know your relationship future & marriage chances?';
 
 interface MilanTurn {
   id: string;
@@ -46,16 +47,100 @@ function MilanAvatar({
 }) {
   return (
     <span
-      className={`relative inline-flex shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#1f2f46] via-[#d49a3a] to-[#f4d48c] ${
+      className={`relative inline-flex shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#7b1e3a] via-[#d49a3a] to-[#f4d48c] ${
         speaking ? 'sarla-avatar-speak' : 'sarla-avatar-breathe'
       }`}
     >
       <img
         src={MILAN_AVATAR_SRC}
-        alt="Milan — Relationship Astrologer & Numerologist"
-        className={`${sizeClass} rounded-full object-cover object-top block bg-slate-100`}
+        alt="Milan — Indian wedding couple compatibility guide"
+        className={`${sizeClass} rounded-full object-cover object-[50%_26%] block bg-amber-50`}
       />
     </span>
+  );
+}
+
+function MilanRelationshipConsent({
+  checked,
+  onToggle,
+  onAccept,
+  language,
+  compact = false,
+}: {
+  checked: boolean;
+  onToggle: (v: boolean) => void;
+  onAccept: () => void;
+  language: string;
+  compact?: boolean;
+}) {
+  const privacyHref = language === 'hi' ? '/hi/privacy' : '/en/privacy';
+  const termsHref = language === 'hi' ? '/hi/terms' : '/en/terms';
+  return (
+    <div
+      className={`rounded-xl border border-rose-200 bg-rose-50/70 text-[#3d1724] ${
+        compact ? 'p-3 space-y-2 text-[11px]' : 'p-4 space-y-2.5 text-xs'
+      }`}
+    >
+      <div className="font-extrabold text-[#7b1e3a] flex items-center gap-1.5">
+        <span aria-hidden="true">🔒</span>
+        <span>Private &amp; Stateless Relationship Assistant</span>
+      </div>
+      {!compact && (
+        <ul className="m-0 pl-4 space-y-1 list-disc leading-relaxed text-[#4f2030]">
+          <li>
+            Both partners&apos; dates of birth, optional birth times, and cities stay strictly in
+            your browser; only derived numbers (Moolank, Bhagyank, Namank) are shared when you
+            chat.
+          </li>
+          <li>
+            No server database stores your relationship details or chat history. Messages live only
+            in browser session memory.
+          </li>
+          <li>
+            Readings offer traditional Ank Shastra &amp; Jyotish cultural guidance—never guaranteed
+            fate, medical, or financial advice.
+          </li>
+        </ul>
+      )}
+      <div className="flex flex-wrap gap-3 text-[10.5px]">
+        <a
+          href={privacyHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold text-[#7b1e3a] underline"
+        >
+          Privacy Policy
+        </a>
+        <a
+          href={termsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-bold text-[#7b1e3a] underline"
+        >
+          Terms &amp; Conditions
+        </a>
+      </div>
+      <label className="flex items-start gap-2 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onToggle(e.target.checked)}
+          className="mt-0.5 rounded border-rose-300 text-[#7b1e3a] focus:ring-[#7b1e3a]"
+        />
+        <span className="font-semibold leading-snug">
+          I understand and consent to optional stateless AI relationship &amp; compatibility
+          assistance.
+        </span>
+      </label>
+      <button
+        type="button"
+        disabled={!checked}
+        onClick={onAccept}
+        className="w-full min-h-[38px] px-4 py-2 rounded-lg font-extrabold text-xs text-white bg-[#7b1e3a] hover:bg-[#5e162b] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer border-none"
+      >
+        Enable Relationship Assistant
+      </button>
+    </div>
   );
 }
 
@@ -65,12 +150,14 @@ export default function MilanChatWidget({
   mode?: 'floating' | 'inline';
 }) {
   const isInline = mode === 'inline';
-  const { language, chatConsentAccepted, setChatConsentAccepted } = useAppContext();
+  const { language } = useAppContext();
   const speech = useSpeechSynthesis(language, 'male');
 
   const [isOpen, setIsOpen] = useState(isInline);
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [milanConsent, setMilanConsent] = useState(false);
+  const [consentChecked, setConsentChecked] = useState(false);
   const [showCoupleForm, setShowCoupleForm] = useState(isInline);
   const [coupleDisplay, setCoupleDisplay] = useState<CoupleDisplayResult | null>(null);
   const [input, setInput] = useState('');
@@ -98,7 +185,7 @@ export default function MilanChatWidget({
       if (savedCouple) {
         const parsedCouple = JSON.parse(savedCouple) as CoupleDisplayResult;
         setCoupleDisplay(parsedCouple);
-        if (isInline) setShowCoupleForm(false);
+        if (isInline && savedHistory) setShowCoupleForm(false);
       }
       const savedSession = window.sessionStorage.getItem(MILAN_SESSION_KEY);
       if (savedSession) {
@@ -116,17 +203,21 @@ export default function MilanChatWidget({
       if (window.sessionStorage.getItem(MILAN_VOICE_KEY) === '1') {
         setVoiceEnabled(true);
       }
+      if (window.sessionStorage.getItem(MILAN_CONSENT_KEY) === '1') {
+        setMilanConsent(true);
+        setConsentChecked(true);
+      }
     } catch {}
   }, [isInline]);
 
   useEffect(() => {
-    if (scrollRef.current) {
+    if (scrollRef.current && messages.length > 0) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, isOpen, showCoupleForm]);
+  }, [messages, isOpen]);
 
   useEffect(() => {
-    if ((!isOpen && !isInline) || !chatConsentAccepted || !TURNSTILE_SITE_KEY || session) return;
+    if ((!isOpen && !isInline) || !milanConsent || !TURNSTILE_SITE_KEY || session) return;
     if (typeof window === 'undefined') return;
 
     const renderWidget = () => {
@@ -154,7 +245,7 @@ export default function MilanChatWidget({
       script.onload = renderWidget;
       document.head.appendChild(script);
     }
-  }, [isOpen, isInline, chatConsentAccepted, session]);
+  }, [isOpen, isInline, milanConsent, session]);
 
   const persistMessages = useCallback((next: MilanTurn[]) => {
     const capped = next.slice(-30);
@@ -166,6 +257,16 @@ export default function MilanChatWidget({
       } catch {}
     }
   }, []);
+
+  const acceptConsent = () => {
+    setMilanConsent(true);
+    setConsentChecked(true);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(MILAN_CONSENT_KEY, '1');
+      } catch {}
+    }
+  };
 
   const ensureSession = useCallback(
     async (forceRefresh = false): Promise<EphemeralSessionState> => {
@@ -277,7 +378,7 @@ export default function MilanChatWidget({
 
   const sendMessageText = async (rawText: string) => {
     const trimmed = rawText.trim();
-    if (!trimmed || !chatConsentAccepted || isStreaming || turnsUsed >= maxTurns) return;
+    if (!trimmed || !milanConsent || isStreaming || turnsUsed >= maxTurns) return;
 
     setStatusError('');
     setInput('');
@@ -431,7 +532,7 @@ export default function MilanChatWidget({
 
   if (!isInline && !isOpen) {
     return (
-      <div className="fixed bottom-4 right-4 z-40 flex items-end gap-2.5">
+      <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
         {!bubbleDismissed && (
           <div
             role="button"
@@ -443,13 +544,13 @@ export default function MilanChatWidget({
                 setIsOpen(true);
               }
             }}
-            className="sarla-bubble-in relative max-w-[240px] sm:max-w-[270px] rounded-2xl rounded-br-sm bg-white border border-slate-300 hover:border-[#1f2f46] shadow-xl px-3.5 py-2.5 pr-7 text-left text-[12px] leading-snug text-[#1f2f46] cursor-pointer transition-colors"
+            className="sarla-bubble-in relative max-w-[230px] sm:max-w-[270px] rounded-2xl rounded-bl-sm bg-white border border-rose-200 hover:border-[#7b1e3a] shadow-xl px-3.5 py-2 pr-7 text-left text-[11.5px] leading-snug text-[#3d1724] cursor-pointer transition-colors"
           >
             <button
               type="button"
               onClick={dismissBubble}
               aria-label="Dismiss greeting"
-              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-[11px] font-bold flex items-center justify-center border-none bg-transparent cursor-pointer"
+              className="absolute top-1 right-1 w-5 h-5 rounded-full text-rose-500 hover:text-[#7b1e3a] hover:bg-rose-50 text-[11px] font-bold flex items-center justify-center border-none bg-transparent cursor-pointer"
             >
               ×
             </button>
@@ -460,20 +561,20 @@ export default function MilanChatWidget({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Milan — Relationship Astrologer & Numerologist"
-          className="relative min-h-[56px] pl-1.5 pr-4 py-1.5 rounded-full bg-gradient-to-r from-[#1f2f46] to-[#2e4668] hover:from-[#162235] hover:to-[#243855] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/70 flex items-center gap-2.5 cursor-pointer transition-all"
+          aria-label="Milan — Relationship & Marriage Compatibility"
+          className="relative min-h-[54px] pl-1.5 pr-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#6d1933] to-[#2e4668] hover:from-[#571228] hover:to-[#22354f] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2 cursor-pointer transition-all"
         >
           <span className="relative">
-            <MilanAvatar sizeClass="w-11 h-11" speaking={false} />
+            <MilanAvatar sizeClass="w-10 h-10 sm:w-11 sm:h-11" speaking={false} />
             <span
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#1f2f46]"
+              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#6d1933]"
             />
           </span>
           <span className="flex flex-col items-start leading-tight">
-            <span>Milan</span>
+            <span>💞 Milan</span>
             <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline">
-              Relationship &amp; Marriage
+              Marriage &amp; Compatibility
             </span>
           </span>
         </button>
@@ -485,28 +586,40 @@ export default function MilanChatWidget({
     TURNSTILE_SITE_KEY && !session && !turnstileToken
   );
 
+  const openPageHref = language === 'hi' ? '/hi/milan' : '/en/milan';
+
   return (
     <div
       role={isInline ? 'region' : 'dialog'}
       aria-label="Milan — Relationship Astrologer & Numerologist"
       className={
         isInline
-          ? 'w-full flex flex-col bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden'
-          : 'fixed bottom-4 right-4 z-50 w-[min(94vw,420px)] max-h-[86vh] flex flex-col bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden'
+          ? 'w-full flex flex-col bg-white rounded-3xl border border-rose-200/80 shadow-xl overflow-hidden'
+          : 'fixed bottom-4 left-4 z-50 w-[min(94vw,430px)] max-h-[88vh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
       }
     >
       {/* Header */}
-      <div className="bg-gradient-to-r from-[#1f2f46] to-[#2e4668] text-white px-4 py-3 flex items-center justify-between gap-2">
+      <div className="bg-gradient-to-r from-[#6d1933] via-[#4c2b4f] to-[#1f2f46] text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <MilanAvatar sizeClass="w-10 h-10" speaking={isStreaming || speech.isSpeaking} />
           <div className="min-w-0">
-            <div className="font-extrabold text-sm leading-tight truncate">Milan</div>
+            <div className="font-extrabold text-sm leading-tight truncate">
+              Milan — Marriage &amp; Compatibility
+            </div>
             <div className="text-[10.5px] font-semibold text-amber-100 truncate">
-              Relationship Astrologer &amp; Numerologist
+              Vedic Relationship Astrologer &amp; Numerologist
             </div>
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          {!isInline && (
+            <a
+              href={openPageHref}
+              className="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold no-underline hidden sm:inline-block"
+            >
+              Full Page
+            </a>
+          )}
           {speech.supported && (
             <button
               type="button"
@@ -546,7 +659,7 @@ export default function MilanChatWidget({
       </div>
 
       {/* Live Couple Summary Bar */}
-      <div className="px-4 py-2 bg-slate-50 border-b border-slate-200 text-[11px] text-[#1f2f46] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2 bg-rose-50/70 border-b border-rose-100 text-[11px] text-[#3d1724] flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div className="min-w-0 flex-1">
           {coupleDisplay ? (
             <div className="space-y-0.5">
@@ -555,148 +668,163 @@ export default function MilanChatWidget({
                   {coupleDisplay.partnerADisplay.label} &amp;{' '}
                   {coupleDisplay.partnerBDisplay.label}
                 </strong>{' '}
-                · {coupleDisplay.context.compatibilityScorePercent}% ({coupleDisplay.context.durationLabel})
+                · {coupleDisplay.context.compatibilityScorePercent}% (
+                {coupleDisplay.context.durationLabel})
               </span>
-              <div className="text-[10px] text-slate-600">
-                Moolank {coupleDisplay.partnerADisplay.moolank}/{coupleDisplay.partnerBDisplay.moolank} · Bhagyank {coupleDisplay.partnerADisplay.bhagyank}/{coupleDisplay.partnerBDisplay.bhagyank} · Namank {coupleDisplay.partnerADisplay.namank}/{coupleDisplay.partnerBDisplay.namank}
+              <div className="text-[10px] text-[#6d3b4c]">
+                Moolank {coupleDisplay.partnerADisplay.moolank}/
+                {coupleDisplay.partnerBDisplay.moolank} · Bhagyank{' '}
+                {coupleDisplay.partnerADisplay.bhagyank}/{coupleDisplay.partnerBDisplay.bhagyank}{' '}
+                · Namank {coupleDisplay.partnerADisplay.namank}/
+                {coupleDisplay.partnerBDisplay.namank}
               </div>
             </div>
           ) : (
-            <span className="text-slate-600">Client-Compute · Zero Birth Dates Stored</span>
+            <span className="text-[#6d3b4c]">
+              Private In-Browser Calculation · Zero Birth Dates Stored
+            </span>
           )}
         </div>
         <button
           type="button"
           onClick={() => setShowCoupleForm((prev) => !prev)}
-          className="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 text-[#1f2f46] font-bold text-[10px] border border-slate-300 cursor-pointer shrink-0"
+          className="px-2.5 py-1 rounded-full bg-white hover:bg-rose-50 text-[#7b1e3a] font-bold text-[10px] border border-rose-300 cursor-pointer shrink-0"
         >
-          {coupleDisplay ? 'Update Couple' : 'Check Compatibility'}
+          {showCoupleForm
+            ? 'Hide Form'
+            : coupleDisplay
+            ? 'Update Couple'
+            : 'Check Compatibility'}
         </button>
       </div>
 
-      {/* Messages & Inline Form */}
+      {/* Body — unclipped in inline mode so the entire Couple Compatibility form is immediately visible */}
       <div
         ref={scrollRef}
-        className={`flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#f9fafc] ${
-          isInline ? 'min-h-[340px] max-h-[540px]' : 'min-h-[220px] max-h-[400px]'
+        className={`flex-1 p-4 space-y-4 bg-[#fcfafb] ${
+          isInline ? 'overflow-visible' : 'overflow-y-auto min-h-[260px]'
         }`}
       >
+        {/* Compatibility Calculator Form — ALWAYS unclipped above consent */}
         {showCoupleForm && <InlineCoupleForm onComputed={handleCoupleComputed} />}
 
-        {!chatConsentAccepted ? (
-          <ChatConsentGate
-            language={language}
-            onAccept={() => setChatConsentAccepted(true)}
-          />
-        ) : (
-          <>
-            {messages.length === 0 && (
-              <div className="space-y-2.5">
-                <div className="flex items-start gap-2">
-                  <MilanAvatar
-                    sizeClass="w-8 h-8"
-                    speaking={speech.speakingId === 'milan_greeting'}
-                  />
-                  <div className="flex-1 text-xs bg-white border border-slate-200 text-[#1f2f46] rounded-2xl rounded-tl-sm p-3 leading-relaxed space-y-1.5 shadow-2xs">
-                    <p className="m-0 font-semibold">{MILAN_OPENING_GREETING}</p>
-                    <ol className="m-0 pl-4 space-y-0.5 text-[11px] text-slate-700 list-decimal">
-                      <li>Both partners&apos; Full Names</li>
-                      <li>Both partners&apos; Dates of Birth (DD/MM/YYYY)</li>
-                      <li>Duration of your relationship (how long you have been together)</li>
-                    </ol>
-                    <p className="m-0 text-[10px] text-slate-500">
-                      Private in-browser calculation · Raw dates of birth never leave your device.
-                    </p>
-                    {speech.supported && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          speech.speakingId === 'milan_greeting'
-                            ? speech.stop()
-                            : speech.speak(MILAN_OPENING_GREETING, 'milan_greeting')
-                        }
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1f2f46] hover:underline bg-transparent border-none p-0 cursor-pointer"
-                      >
-                        <span aria-hidden="true">
-                          {speech.speakingId === 'milan_greeting' ? '⏹' : '🔊'}
-                        </span>
-                        <span>
-                          {speech.speakingId === 'milan_greeting' ? 'Stop' : 'Listen'}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pl-10">
-                  {[
-                    'Check our marriage compatibility',
-                    'How do our names match?',
-                    'Best marriage timing themes',
-                  ].map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      disabled={requiresTurnstileBeforeStart || isStreaming}
-                      onClick={() => handleStarterClick(prompt)}
-                      className="text-left text-[11px] font-semibold text-[#1f2f46] bg-white hover:bg-slate-100 border border-slate-300 rounded-full px-3 py-1.5 cursor-pointer disabled:opacity-50 transition-colors"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
+        {/* Milan Opening Greeting */}
+        {messages.length === 0 && (
+          <div className="space-y-2.5">
+            <div className="flex items-start gap-2.5">
+              <MilanAvatar
+                sizeClass="w-8 h-8"
+                speaking={speech.speakingId === 'milan_greeting'}
+              />
+              <div className="flex-1 text-xs bg-white border border-rose-100 text-[#1f2f46] rounded-2xl rounded-tl-sm p-3.5 leading-relaxed space-y-1.5 shadow-2xs">
+                <p className="m-0 font-semibold">{MILAN_OPENING_GREETING}</p>
+                <ol className="m-0 pl-4 space-y-0.5 text-[11px] text-slate-700 list-decimal">
+                  <li>Both partners&apos; Full Names</li>
+                  <li>Both partners&apos; Dates of Birth (DD/MM/YYYY)</li>
+                  <li>Duration of your relationship (how long you have been together)</li>
+                </ol>
+                {speech.supported && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speech.speakingId === 'milan_greeting'
+                        ? speech.stop()
+                        : speech.speak(MILAN_OPENING_GREETING, 'milan_greeting')
+                    }
+                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7b1e3a] hover:underline bg-transparent border-none p-0 cursor-pointer"
+                  >
+                    <span aria-hidden="true">
+                      {speech.speakingId === 'milan_greeting' ? '⏹' : '🔊'}
+                    </span>
+                    <span>
+                      {speech.speakingId === 'milan_greeting' ? 'Stop' : 'Listen'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+            {milanConsent && (
+              <div className="flex flex-wrap gap-1.5 pl-10">
+                {[
+                  'Check our marriage compatibility',
+                  'How do our names match?',
+                  'Best marriage timing themes',
+                ].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    disabled={requiresTurnstileBeforeStart || isStreaming}
+                    onClick={() => handleStarterClick(prompt)}
+                    className="text-left text-[11px] font-semibold text-[#7b1e3a] bg-white hover:bg-rose-50 border border-rose-200 rounded-full px-3 py-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                  >
+                    {prompt}
+                  </button>
+                ))}
               </div>
             )}
-
-            {messages.map((m, idx) => {
-              const isLastStreaming =
-                m.role === 'assistant' && isStreaming && idx === messages.length - 1;
-              const isThisSpeaking = speech.speakingId === m.id;
-              return (
-                <div key={m.id} className="space-y-2">
-                  {m.role === 'user' ? (
-                    <div className="rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-[#1f2f46] text-white ml-8">
-                      {m.text}
-                    </div>
-                  ) : (
-                    <div className="flex items-start gap-2 mr-1">
-                      <MilanAvatar
-                        sizeClass="w-7 h-7"
-                        speaking={isLastStreaming || isThisSpeaking}
-                      />
-                      <div className="flex-1 min-w-0 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-white border border-slate-200 text-[#1f2f46]">
-                        {m.text || (isStreaming ? '...' : '')}
-                        <div className="mt-1.5 flex items-center justify-between gap-2">
-                          <span className="text-[10px] text-slate-500 font-semibold truncate">
-                            {m.metaTag || ''}
-                          </span>
-                          {speech.supported && m.text && !isLastStreaming && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                isThisSpeaking
-                                  ? speech.stop()
-                                  : speech.speak(m.text, m.id)
-                              }
-                              aria-label={isThisSpeaking ? 'Stop' : 'Listen'}
-                              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1f2f46] hover:underline bg-transparent border-none p-0 cursor-pointer shrink-0"
-                            >
-                              <span aria-hidden="true">
-                                {isThisSpeaking ? '⏹' : '🔊'}
-                              </span>
-                              <span>{isThisSpeaking ? 'Stop' : 'Listen'}</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </>
+          </div>
         )}
 
-        {TURNSTILE_SITE_KEY && chatConsentAccepted && !session && (
+        {/* Conversation Messages (with proper safe Markdown rendering) */}
+        {messages.map((m, idx) => {
+          const isLastStreaming =
+            m.role === 'assistant' && isStreaming && idx === messages.length - 1;
+          const isThisSpeaking = speech.speakingId === m.id;
+          return (
+            <div key={m.id} className="space-y-2">
+              {m.role === 'user' ? (
+                <div className="rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-[#1f2f46] text-white ml-8">
+                  {m.text}
+                </div>
+              ) : (
+                <div className="flex items-start gap-2.5 mr-1">
+                  <MilanAvatar
+                    sizeClass="w-7 h-7"
+                    speaking={isLastStreaming || isThisSpeaking}
+                  />
+                  <div className="flex-1 min-w-0 rounded-2xl rounded-tl-sm px-4 py-3 text-xs bg-white border border-rose-100 text-[#1f2f46] shadow-2xs">
+                    {m.text ? (
+                      <MarkdownText text={m.text} />
+                    ) : isStreaming ? (
+                      <span>...</span>
+                    ) : null}
+                    <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-[#6d3b4c] font-semibold truncate">
+                        {m.metaTag || ''}
+                      </span>
+                      {speech.supported && m.text && !isLastStreaming && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            isThisSpeaking ? speech.stop() : speech.speak(m.text, m.id)
+                          }
+                          aria-label={isThisSpeaking ? 'Stop' : 'Listen'}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold text-[#7b1e3a] hover:underline bg-transparent border-none p-0 cursor-pointer shrink-0"
+                        >
+                          <span aria-hidden="true">{isThisSpeaking ? '⏹' : '🔊'}</span>
+                          <span>{isThisSpeaking ? 'Stop' : 'Listen'}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Dedicated Relationship Consent Card — compact and BELOW the form so it never clips inputs */}
+        {!milanConsent && (
+          <MilanRelationshipConsent
+            checked={consentChecked}
+            onToggle={setConsentChecked}
+            onAccept={acceptConsent}
+            language={language}
+            compact={showCoupleForm}
+          />
+        )}
+
+        {TURNSTILE_SITE_KEY && milanConsent && !session && (
           <div className="pt-1 flex justify-center">
             <div ref={turnstileRef} />
           </div>
@@ -712,9 +840,9 @@ export default function MilanChatWidget({
       {/* Turn Counter + Composer */}
       <form
         onSubmit={handleSubmit}
-        className="p-3 border-t border-slate-200 bg-white space-y-1.5"
+        className="p-3 border-t border-rose-100 bg-white space-y-1.5 shrink-0"
       >
-        <div className="flex items-center justify-between text-[10px] text-slate-600 px-0.5">
+        <div className="flex items-center justify-between text-[10px] text-[#6d3b4c] px-0.5">
           <span>
             Turn {turnsUsed} / {maxTurns}
           </span>
@@ -722,7 +850,7 @@ export default function MilanChatWidget({
             <button
               type="button"
               onClick={resetChatSession}
-              className="text-[#1f2f46] font-bold underline bg-transparent border-none cursor-pointer p-0"
+              className="text-[#7b1e3a] font-bold underline bg-transparent border-none cursor-pointer p-0"
             >
               New Chat
             </button>
@@ -734,29 +862,29 @@ export default function MilanChatWidget({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={
-              !chatConsentAccepted ||
+              !milanConsent ||
               isStreaming ||
               turnsUsed >= maxTurns ||
               requiresTurnstileBeforeStart
             }
             placeholder={
-              chatConsentAccepted
-                ? 'Ask about compatibility, marriage timing, or trust...'
-                : 'Accept privacy consent above to start...'
+              milanConsent
+                ? 'Ask Milan about marriage timing, trust, or compatibility...'
+                : 'Enable relationship assistant above to chat...'
             }
             aria-label="Message Milan"
-            className="flex-1 min-h-[40px] px-3 py-2 text-xs rounded-xl border border-slate-300 focus:border-[#1f2f46] outline-none disabled:bg-gray-50 disabled:text-gray-500"
+            className="flex-1 min-h-[40px] px-3 py-2 text-xs rounded-xl border border-rose-200 focus:border-[#7b1e3a] outline-none disabled:bg-gray-50 disabled:text-gray-500"
           />
           <button
             type="submit"
             disabled={
-              !chatConsentAccepted ||
+              !milanConsent ||
               !input.trim() ||
               isStreaming ||
               turnsUsed >= maxTurns ||
               requiresTurnstileBeforeStart
             }
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#1f2f46] hover:bg-[#162235] text-white font-bold text-xs border-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#7b1e3a] hover:bg-[#5e162b] text-white font-bold text-xs border-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {isStreaming ? '...' : 'Send'}
           </button>
