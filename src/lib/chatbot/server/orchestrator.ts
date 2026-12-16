@@ -52,16 +52,16 @@ export interface ChatStreamEvents {
 }
 
 const OFFLINE_HEADERS: Record<Locale, string> = {
-  en: 'Grounded Vedic & Linguistic Guidance',
-  hi: 'वैदिक एवं भाषायी मार्गदर्शन',
-  ta: 'வேத மற்றும் மொழியியல் வழிகாட்டுதல்',
-  te: 'వేద మరియు భాషాపరమైన మార్గదర్శకత్వం',
-  kn: 'ವೇದ ಮತ್ತು ಭಾಷಾ ಮಾರ್ಗದರ್ಶನ',
-  ml: 'വേദവും ഭാഷാപരവുമായ മാർഗ്ഗനിർദ്ദേശം',
-  bn: 'বৈদিক ও ভাষাগত নির্দেশিকা',
-  gu: 'વૈદિક અને ભાષાકીય માર્ગદર્શન',
-  pa: 'ਵੈਦਿਕ ਅਤੇ ਭਾਸ਼ਾਈ ਮਾਰਗਦਰਸ਼ਨ',
-  mr: 'वैदिक आणि भाषिक मार्गदर्शन',
+  en: 'Mrs. Sarla · Grounded Vedic & Linguistic Guidance',
+  hi: 'श्रीमती सरला · वैदिक एवं भाषायी मार्गदर्शन',
+  ta: 'திருமதி சரளா · வேத மற்றும் மொழியியல் வழிகாட்டுதல்',
+  te: 'శ్రీమతి సరళ · వేద మరియు భాషాపరమైన మార్గదర్శకత్వం',
+  kn: 'ಶ್ರೀಮತಿ ಸರಳಾ · ವೇದ ಮತ್ತು ಭಾಷಾ ಮಾರ್ಗದರ್ಶನ',
+  ml: 'ശ്രീമതി സരള · വേദവും ഭാഷാപരവുമായ മാർഗ്ഗനിർദ്ദേശം',
+  bn: 'শ্রীমতী সরলা · বৈদিক ও ভাষাগত নির্দেশিকা',
+  gu: 'શ્રીમતી સરલા · વૈદિક અને ભાષાકીય માર્ગદર્શન',
+  pa: 'ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ · ਵੈਦਿਕ ਅਤੇ ਭਾਸ਼ਾਈ ਮਾਰਗਦਰਸ਼ਨ',
+  mr: 'श्रीमती सरला · वैदिक आणि भाषिक मार्गदर्शन',
 };
 
 function formatSseEvent(event: string, data: unknown): string {
@@ -186,6 +186,11 @@ async function executeDeterministicOfflinePipeline({
     } else {
       lines.push(
         `• **Active Chart Context**: ${ctx.rashi} · ${ctx.nakshatra} Pada ${ctx.pada} · Namaakshara **${ctx.namaakshara.join(', ')}**${ctx.lagna ? ` · Lagna: ${ctx.lagna}` : ''}.`
+      );
+    }
+    if (ctx.numerology) {
+      lines.push(
+        `• **Ank Shastra (derived in-browser)**: Moolank **${ctx.numerology.moolank}** · Bhagyank **${ctx.numerology.bhagyank}**.`
       );
     }
   }

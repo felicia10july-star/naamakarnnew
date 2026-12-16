@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppContext } from '@/context/AppContext';
+import type { BirthNumerologyDisplay } from '@/lib/astrology-context';
 import type { ChatNameCard } from '@/lib/chatbot/server/orchestrator';
 import ChatConsentGate from './ChatConsentGate';
 import ChatNameCardView from './ChatNameCard';
@@ -25,6 +26,7 @@ interface EphemeralSessionState {
 
 const SESSION_STORAGE_KEY = 'naamakaran_chat_session';
 const HISTORY_STORAGE_KEY = 'naamakaran_chat_history';
+const NUMEROLOGY_DISPLAY_KEY = 'naamakaran_chat_numerology_local';
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
 declare global {
@@ -50,6 +52,8 @@ export default function AstroChatDrawer() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [showDobForm, setShowDobForm] = useState(false);
+  const [numerologyDisplay, setNumerologyDisplay] =
+    useState<BirthNumerologyDisplay | null>(null);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [session, setSession] = useState<EphemeralSessionState | null>(null);
@@ -80,6 +84,10 @@ export default function AstroChatDrawer() {
         } else {
           window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
         }
+      }
+      const savedNum = window.sessionStorage.getItem(NUMEROLOGY_DISPLAY_KEY);
+      if (savedNum) {
+        setNumerologyDisplay(JSON.parse(savedNum) as BirthNumerologyDisplay);
       }
     } catch {}
   }, []);
@@ -417,13 +425,31 @@ export default function AstroChatDrawer() {
       <div className="px-4 py-2 bg-amber-50 border-b border-orange-100 text-[11px] text-[#5a2200] flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 flex-1">
           {astrologyContext ? (
-            <span>
-              <strong>{astrologyContext.namaakshara.join(', ')}</strong>
-              {astrologyContext.isCuspBorderline && astrologyContext.adjacentPadaSyllables
-                ? ` · ${labels.cuspAdjLabel}: ${astrologyContext.adjacentPadaSyllables.join(', ')}`
-                : ''}
-              {!astrologyContext.birthTimeKnown ? ` · ${labels.lagnaOmitted}` : ''}
-            </span>
+            <div className="space-y-0.5">
+              <span>
+                <strong>{astrologyContext.namaakshara.join(', ')}</strong>
+                {astrologyContext.isCuspBorderline && astrologyContext.adjacentPadaSyllables
+                  ? ` · ${labels.cuspAdjLabel}: ${astrologyContext.adjacentPadaSyllables.join(', ')}`
+                  : ''}
+                {!astrologyContext.birthTimeKnown ? ` · ${labels.lagnaOmitted}` : ''}
+              </span>
+              {astrologyContext.numerology && (
+                <div
+                  className="text-[10px] text-[#7d2e00]"
+                  title={
+                    numerologyDisplay
+                      ? `${labels.moolankLabel}: ${numerologyDisplay.moolankReduction} | ${labels.bhagyankLabel}: ${numerologyDisplay.bhagyankReduction}`
+                      : undefined
+                  }
+                >
+                  {labels.moolankLabel}: <strong>{astrologyContext.numerology.moolank}</strong>
+                  {numerologyDisplay ? ` (${numerologyDisplay.moolankReduction})` : ''}
+                  {' · '}
+                  {labels.bhagyankLabel}: <strong>{astrologyContext.numerology.bhagyank}</strong>
+                  {numerologyDisplay ? ` (${numerologyDisplay.bhagyankReduction})` : ''}
+                </div>
+              )}
+            </div>
           ) : (
             <span className="text-[#6d3200]">{labels.clientComputeSubtitle}</span>
           )}
@@ -445,7 +471,19 @@ export default function AstroChatDrawer() {
         {showDobForm && (
           <InlineDobForm
             labels={labels}
-            onComputed={() => setShowDobForm(false)}
+            onComputed={(localNum) => {
+              setNumerologyDisplay(localNum);
+              if (typeof window !== 'undefined') {
+                try {
+                  if (localNum) {
+                    window.sessionStorage.setItem(NUMEROLOGY_DISPLAY_KEY, JSON.stringify(localNum));
+                  } else {
+                    window.sessionStorage.removeItem(NUMEROLOGY_DISPLAY_KEY);
+                  }
+                } catch {}
+              }
+              setShowDobForm(false);
+            }}
           />
         )}
 

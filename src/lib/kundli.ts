@@ -15,9 +15,14 @@ import {
   getRashiFromDOB,
   toJulianDay,
 } from './astro';
-import { AstrologyContext, normalizeLongitude } from './astrology-context';
+import {
+  AstrologyContext,
+  BirthNumerologyDisplay,
+  calculateBirthNumerologyFromDob,
+  normalizeLongitude,
+} from './astrology-context';
 
-export type { AstrologyContext };
+export type { AstrologyContext, BirthNumerologyDisplay };
 
 export interface ClientPlanetEntry extends PlanetPosition {
   name: string;
@@ -26,6 +31,8 @@ export interface ClientPlanetEntry extends PlanetPosition {
 export interface ClientKundliResult extends AstroResult {
   planets: ClientPlanetEntry[];
   astrologyContext: AstrologyContext;
+  /** Strictly for local in-browser display; contains raw DOB reduction steps — do NOT send to /api/chat. */
+  numerologyDisplay: BirthNumerologyDisplay | null;
   isClientComputed: true;
   birthTimeKnown: boolean;
 }
@@ -146,13 +153,20 @@ export function computeClientKundli(params: {
         housePositions: undefined,
       };
 
-  const astrologyContext = buildAstrologyContextFromAstro(sanitizedBase, birthTimeKnown);
+  const numerologyDisplay = calculateBirthNumerologyFromDob(dob);
+  const astrologyContext: AstrologyContext = {
+    ...buildAstrologyContextFromAstro(sanitizedBase, birthTimeKnown),
+    numerology: numerologyDisplay
+      ? { moolank: numerologyDisplay.moolank, bhagyank: numerologyDisplay.bhagyank }
+      : null,
+  };
 
   return {
     ...sanitizedBase,
     moonLongitude: Math.round(base.moonLongitude * 100) / 100,
     planets,
     astrologyContext,
+    numerologyDisplay,
     isClientComputed: true,
     birthTimeKnown,
   };

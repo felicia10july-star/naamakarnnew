@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { useAppContext } from '@/context/AppContext';
 import { CITY_COORDS } from '@/lib/cities';
-import { computeClientKundli } from '@/lib/kundli';
+import { type BirthNumerologyDisplay, computeClientKundli } from '@/lib/kundli';
 import type { ChatUiStrings } from './chat-i18n';
 
 function titleCaseCity(raw: string): string {
@@ -18,7 +18,7 @@ export default function InlineDobForm({
   onComputed,
 }: {
   labels: ChatUiStrings;
-  onComputed: () => void;
+  onComputed: (numerologyDisplay: BirthNumerologyDisplay | null) => void;
 }) {
   const { setAstrologyContext, setSelectedRashi } = useAppContext();
   const [dob, setDob] = useState('2025-05-15');
@@ -52,7 +52,7 @@ export default function InlineDobForm({
     });
     setAstrologyContext(kundli.astrologyContext);
     setSelectedRashi(kundli.rashi.key);
-    onComputed();
+    onComputed(kundli.numerologyDisplay);
   };
 
   return (

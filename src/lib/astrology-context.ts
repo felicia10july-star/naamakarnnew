@@ -9,6 +9,19 @@
  * is represented here for optional stateless chat context.
  */
 
+export interface BirthNumerologySummary {
+  /** Psychic / Birth Number (1–9), derived in-browser from the day of birth (DD). */
+  moolank: number;
+  /** Destiny / Life Path Number (1–9), derived in-browser from the full DOB (DD + MM + YYYY). */
+  bhagyank: number;
+}
+
+export interface BirthNumerologyDisplay extends BirthNumerologySummary {
+  /** Step-by-step reduction strings strictly for local in-browser display — NEVER transmit to /api/chat. */
+  moolankReduction: string;
+  bhagyankReduction: string;
+}
+
 export interface AstrologyContext {
   moonLongitude: number;
   rashi: string;
@@ -23,6 +36,60 @@ export interface AstrologyContext {
   birthTimeKnown: boolean;
   isCuspBorderline: boolean;
   adjacentPadaSyllables: string[] | null;
+  /** Optional non-identifying derived Ank Shastra summary (integers 1–9 only; never raw DOB). */
+  numerology?: BirthNumerologySummary | null;
+}
+
+function reduceToSingleDigitWithSteps(initial: number, seedExpr?: string): {
+  value: number;
+  reduction: string;
+} {
+  let current = Math.abs(Math.trunc(initial));
+  if (current === 0) return { value: 9, reduction: '0' };
+  const steps: string[] = [];
+  if (seedExpr) steps.push(seedExpr);
+  else steps.push(String(current));
+
+  while (current > 9) {
+    const digits = String(current).split('').map(Number);
+    const sum = digits.reduce((acc, n) => acc + n, 0);
+    steps.push(`${digits.join(' + ')} = ${sum}`);
+    current = sum;
+  }
+
+  return {
+    value: current,
+    reduction: steps.join(' -> '),
+  };
+}
+
+/**
+ * Pure deterministic Ank Shastra calculator run strictly client-side from `YYYY-MM-DD`.
+ * Never pass the returned `*Reduction` strings over the network; send only `{ moolank, bhagyank }`.
+ */
+export function calculateBirthNumerologyFromDob(dob: string): BirthNumerologyDisplay | null {
+  const match = (dob || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const [, yearStr, monthStr, dayStr] = match;
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1) return null;
+
+  const moolankRes = reduceToSingleDigitWithSteps(day);
+  const fullDigits = `${dayStr}${monthStr}${yearStr}`.split('').map(Number);
+  const initialFullSum = fullDigits.reduce((acc, n) => acc + n, 0);
+  const bhagyankRes = reduceToSingleDigitWithSteps(
+    initialFullSum,
+    `${fullDigits.join(' + ')} = ${initialFullSum}`
+  );
+
+  return {
+    moolank: moolankRes.value,
+    moolankReduction: moolankRes.reduction,
+    bhagyank: bhagyankRes.value,
+    bhagyankReduction: bhagyankRes.reduction,
+  };
 }
 
 export const TOTAL_PADAS = 108;

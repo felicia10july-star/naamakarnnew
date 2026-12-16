@@ -204,3 +204,44 @@ test('Privacy & Terms disclosures cover client-compute vs stateless AI chat, coo
   assert.ok(termsSrc.includes('medical diagnoses'));
   assert.ok(termsSrc.includes('unverified'));
 });
+
+test('Ank Shastra Moolank & Bhagyank: deterministic local reduction & zero reduction-string leakage', () => {
+  const ac = loadTsModule('src/lib/astrology-context.ts');
+  const sec = loadTsModule('src/lib/chatbot/server/security.ts');
+
+  const sample = ac.calculateBirthNumerologyFromDob('2025-05-15');
+  assert.deepEqual(sample, {
+    moolank: 6,
+    moolankReduction: '15 -> 1 + 5 = 6',
+    bhagyank: 2,
+    bhagyankReduction: '1 + 5 + 0 + 5 + 2 + 0 + 2 + 5 = 20 -> 2 + 0 = 2',
+  });
+  assert.equal(ac.calculateBirthNumerologyFromDob('2025-13-01'), null);
+
+  const kundliOut = kundli.computeClientKundli({
+    dob: '2025-05-15',
+    birthTimeKnown: false,
+  });
+  assert.deepEqual(kundliOut.astrologyContext.numerology, { moolank: 6, bhagyank: 2 });
+  assert.equal('moolankReduction' in kundliOut.astrologyContext, false);
+  assert.equal('bhagyankReduction' in kundliOut.astrologyContext, false);
+
+  const rejected = sec.sanitizeChatRequestPayload({
+    language: 'en',
+    messages: [{ role: 'user', content: 'Check numerology' }],
+    astrologyContext: {
+      ...kundliOut.astrologyContext,
+      numerology: { moolank: 6, bhagyank: 2, moolankReduction: '15 -> 1 + 5 = 6' },
+    },
+  });
+  assert.equal(rejected.ok, false);
+  assert.ok(rejected.error.includes('Privacy violation'));
+
+  const accepted = sec.sanitizeChatRequestPayload({
+    language: 'en',
+    messages: [{ role: 'user', content: 'Check numerology' }],
+    astrologyContext: kundliOut.astrologyContext,
+  });
+  assert.equal(accepted.ok, true);
+  assert.deepEqual(accepted.data.astrologyContext.numerology, { moolank: 6, bhagyank: 2 });
+});

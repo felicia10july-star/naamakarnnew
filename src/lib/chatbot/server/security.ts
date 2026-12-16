@@ -18,6 +18,8 @@ const FORBIDDEN_PII_KEYS = new Set([
   'city',
   'latitude',
   'longitude',
+  'moolankReduction',
+  'bhagyankReduction',
 ]);
 
 interface RateWindowConfig {
@@ -410,6 +412,24 @@ export function sanitizeChatRequestPayload(rawBody: unknown):
     const padaRaw = Number(ctxObj.pada);
     const pada = (padaRaw >= 1 && padaRaw <= 4 ? padaRaw : 1) as 1 | 2 | 3 | 4;
 
+    let numerology: AstrologyContext['numerology'] = null;
+    if (ctxObj.numerology && typeof ctxObj.numerology === 'object' && !Array.isArray(ctxObj.numerology)) {
+      const numObj = ctxObj.numerology as Record<string, unknown>;
+      for (const nKey of Object.keys(numObj)) {
+        if (FORBIDDEN_PII_KEYS.has(nKey)) {
+          return {
+            ok: false,
+            error: `Privacy violation: raw birth PII field '${nKey}' must stay in-browser and cannot be transmitted to /api/chat.`,
+          };
+        }
+      }
+      const m = Number(numObj.moolank);
+      const b = Number(numObj.bhagyank);
+      if (Number.isInteger(m) && m >= 1 && m <= 9 && Number.isInteger(b) && b >= 1 && b <= 9) {
+        numerology = { moolank: m, bhagyank: b };
+      }
+    }
+
     astrologyContext = {
       moonLongitude: Number(ctxObj.moonLongitude) || 0,
       rashi: String(ctxObj.rashi || ''),
@@ -434,6 +454,7 @@ export function sanitizeChatRequestPayload(rawBody: unknown):
         ctxObj.isCuspBorderline && Array.isArray(ctxObj.adjacentPadaSyllables)
           ? ctxObj.adjacentPadaSyllables.map(String).slice(0, 8)
           : null,
+      numerology,
     };
   }
 

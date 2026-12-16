@@ -3,6 +3,7 @@ import {
   AstrologyContext,
   CUSP_PROXIMITY_DEG,
   PADA_SPAN_DEG,
+  calculateBirthNumerologyFromDob,
   detectPadaCusp,
   normalizeLongitude,
   normalizeUniqueStrings,
@@ -513,8 +514,12 @@ export function getAstrologyContextFromDOB(
   const effectiveTime = birthTimeKnown && timeStr ? timeStr : undefined;
   const effectivePlace = birthTimeKnown ? place : undefined;
   const result = getRashiFromDOB(dob, effectiveTime, effectivePlace);
+  const num = calculateBirthNumerologyFromDob(dob);
   return {
     result,
-    context: buildAstrologyContextFromAstro(result, birthTimeKnown),
+    context: {
+      ...buildAstrologyContextFromAstro(result, birthTimeKnown),
+      numerology: num ? { moolank: num.moolank, bhagyank: num.bhagyank } : null,
+    },
   };
 }
