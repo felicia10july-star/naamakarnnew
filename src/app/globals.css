@@ -599,3 +599,59 @@ body {
   .gradient-text { font-size: 22px; }
   .hook-form-card { padding: 24px; }
 }
+
+/* ==========================================
+   MRS. SARLA CHAT AVATAR ANIMATIONS
+   ========================================== */
+@keyframes sarla-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.35);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 5px rgba(255, 179, 71, 0);
+  }
+}
+
+@keyframes sarla-speak {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 196, 77, 0.65);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 9px rgba(255, 196, 77, 0);
+  }
+}
+
+@keyframes sarla-bubble-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sarla-avatar-breathe {
+  animation: sarla-breathe 3.6s ease-in-out infinite;
+}
+
+.sarla-avatar-speak {
+  animation: sarla-speak 1.15s ease-in-out infinite;
+}
+
+.sarla-bubble-in {
+  animation: sarla-bubble-in 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sarla-avatar-breathe,
+  .sarla-avatar-speak,
+  .sarla-bubble-in {
+    animation: none !important;
+  }
+}

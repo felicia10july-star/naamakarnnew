@@ -203,6 +203,10 @@ async function executeDeterministicOfflinePipeline({
       : 'Any';
   const destinyMatch = latestQuery.match(/\b(11|22|33|[1-9])\b/);
   const isNri = /\b(nri|diaspora|pronounce|retroflex|vowel)\b/i.test(latestQuery);
+  const isFutureStrengths =
+    /\b(future|strength|temperament|nature|personality|moolank|bhagyank|destiny path)\b/i.test(
+      latestQuery
+    );
   const blendMatch =
     latestQuery.match(/combine\s+([a-z]{2,})\s+(?:and|with|\+|&)\s+([a-z]{2,})/i) ||
     latestQuery.match(/\b([a-z]{2,})\s*\+\s*([a-z]{2,})\b/i);
@@ -211,6 +215,35 @@ async function executeDeterministicOfflinePipeline({
       /(?:meaning|destiny(?:\s+number)?|etymology|analyze|check)\b[^"'A-Za-z]*(?:of|for)\s+["']?([A-Za-z][A-Za-z\s-]{1,35})["']?/i
     ) ||
     latestQuery.match(/(?:meaning|destiny|analyze)\s+["']?([A-Za-z][A-Za-z\s-]{1,35})["']?/i);
+
+  const isPureNumerologyPrompt = /\bcheck\s+name\s+numerology\b/i.test(latestQuery);
+
+  // 0) Child's future / positive traditional strengths greeting & guidance
+  if (isFutureStrengths && !meaningQuery && !blendMatch && !isPureNumerologyPrompt) {
+    if (!ctx) {
+      lines.push(
+        `\nNamaste and warm Ashirwad! In Vedic Jyotish and Ank Shastra, a child's birth chart helps reflect **traditional strengths, natural temperament, and auspicious starting syllables (*Namaakshara*)**—always as uplifting cultural guidance without fear-mongering.\n\nPlease click **Add Birth Details** above so your browser locally computes your little one's **Rashi, Janma Nakshatra, Pada, Moolank, and Bhagyank** (raw DOB, time, and city stay on your device). Also share your **gender preference** (Boy, Girl, or Unisex) and naming style!`
+      );
+    } else {
+      lines.push(
+        `\nNamaste and Ashirwad! Looking at your child's chart context (**${ctx.rashi}** · **${ctx.nakshatra}**${ctx.birthTimeKnown ? ` Pada ${ctx.pada}` : ''}${ctx.numerology ? ` · Moolank **${ctx.numerology.moolank}** · Bhagyank **${ctx.numerology.bhagyank}**` : ''}), Vedic and Ank Shastra traditions honor these placements as **positive symbolic strengths and harmony markers**—never fixed fate or fear-based predictions.`
+      );
+      if (ctx.activeDasha) {
+        lines.push(
+          `• **Current Dasha marker (traditional framing):** ${ctx.activeDasha}`
+        );
+      }
+      if (ctx.numerology) {
+        lines.push(
+          `• **Ank Shastra numbers (derived in-browser):** Moolank **${ctx.numerology.moolank}** and Bhagyank **${ctx.numerology.bhagyank}** can be compared with each suggested name's verified Chaldean *Namank* below.`
+        );
+      }
+    }
+  } else if (isPureNumerologyPrompt && !meaningQuery && !blendMatch) {
+    lines.push(
+      `\nNamaste! I'd be delighted to check a name's **Chaldean Namank** (including Master Numbers **11, 22, and 33**). Please type a full name such as **"Check destiny of Aarav Sharma"** or share a few shortlisted names, and I will compute each letter breakdown deterministically.`
+    );
+  }
 
   // 1) Parent name blend query
   if (blendMatch) {

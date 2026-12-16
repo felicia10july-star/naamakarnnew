@@ -8,6 +8,35 @@ import ChatConsentGate from './ChatConsentGate';
 import ChatNameCardView from './ChatNameCard';
 import { CHAT_UI_STRINGS } from './chat-i18n';
 import InlineDobForm from './InlineDobForm';
+import { useSpeechSynthesis } from './useSpeechSynthesis';
+
+const SARLA_AVATAR_SRC = '/images/mrs-sarla-avatar.jpg';
+const BUBBLE_DISMISSED_KEY = 'naamakaran_sarla_bubble_dismissed';
+const VOICE_ENABLED_KEY = 'naamakaran_sarla_voice_enabled';
+
+function SarlaAvatar({
+  sizeClass,
+  speaking = false,
+  alt = 'Mrs. Sarla — Vedic Astrologer & Numerologist',
+}: {
+  sizeClass: string;
+  speaking?: boolean;
+  alt?: string;
+}) {
+  return (
+    <span
+      className={`relative inline-flex shrink-0 rounded-full p-[2px] bg-gradient-to-tr from-[#cc5200] via-[#ff9933] to-[#ffe08a] ${
+        speaking ? 'sarla-avatar-speak' : 'sarla-avatar-breathe'
+      }`}
+    >
+      <img
+        src={SARLA_AVATAR_SRC}
+        alt={alt}
+        className={`${sizeClass} rounded-full object-cover object-top block bg-amber-100`}
+      />
+    </span>
+  );
+}
 
 interface ChatTurn {
   id: string;
@@ -51,7 +80,10 @@ export default function AstroChatDrawer() {
   const labels = CHAT_UI_STRINGS[language] || CHAT_UI_STRINGS.en;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [bubbleDismissed, setBubbleDismissed] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [showDobForm, setShowDobForm] = useState(false);
+  const speech = useSpeechSynthesis(language);
   const [numerologyDisplay, setNumerologyDisplay] =
     useState<BirthNumerologyDisplay | null>(null);
   const [input, setInput] = useState('');
@@ -88,6 +120,12 @@ export default function AstroChatDrawer() {
       const savedNum = window.sessionStorage.getItem(NUMEROLOGY_DISPLAY_KEY);
       if (savedNum) {
         setNumerologyDisplay(JSON.parse(savedNum) as BirthNumerologyDisplay);
+      }
+      if (window.sessionStorage.getItem(BUBBLE_DISMISSED_KEY) === '1') {
+        setBubbleDismissed(true);
+      }
+      if (window.sessionStorage.getItem(VOICE_ENABLED_KEY) === '1') {
+        setVoiceEnabled(true);
       }
     } catch {}
   }, []);
@@ -179,6 +217,7 @@ export default function AstroChatDrawer() {
   );
 
   const resetChatSession = () => {
+    speech.stop();
     setMessages([]);
     setTurnsUsed(0);
     setSession(null);
@@ -189,6 +228,41 @@ export default function AstroChatDrawer() {
         window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
       } catch {}
     }
+  };
+
+  const toggleVoice = () => {
+    setVoiceEnabled((prev) => {
+      const next = !prev;
+      if (!next) speech.stop();
+      if (typeof window !== 'undefined') {
+        try {
+          window.sessionStorage.setItem(VOICE_ENABLED_KEY, next ? '1' : '0');
+        } catch {}
+      }
+      return next;
+    });
+  };
+
+  const dismissBubble = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setBubbleDismissed(true);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.setItem(BUBBLE_DISMISSED_KEY, '1');
+      } catch {}
+    }
+  };
+
+  const handleClose = () => {
+    speech.stop();
+    setIsOpen(false);
+  };
+
+  const handleStarterClick = (prompt: string) => {
+    if (prompt === labels.quickFuturePrompt && !astrologyContext) {
+      setShowDobForm(true);
+    }
+    void sendMessageText(prompt);
   };
 
   const sendMessageText = async (rawText: string) => {
@@ -339,16 +413,20 @@ export default function AstroChatDrawer() {
       }
       if (buffer.trim()) processEventBlock(buffer);
 
+      const finalAssistantText = currentText || 'Completed tool check.';
       persistMessages([
         ...nextHistory,
         {
           id: assistantId,
           role: 'assistant',
-          text: currentText || 'Completed tool check.',
+          text: finalAssistantText,
           cards: currentCards.length > 0 ? currentCards : undefined,
           metaTag: currentMetaTag || undefined,
         },
       ]);
+      if (voiceEnabled && speech.supported) {
+        speech.speak(finalAssistantText, assistantId);
+      }
     } catch (err) {
       setStatusError(
         err instanceof Error ? err.message : 'Unable to reach assistant endpoint.'
@@ -366,15 +444,51 @@ export default function AstroChatDrawer() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-4 right-4 z-40">
+      <div className="fixed bottom-4 right-4 z-40 flex items-end gap-2.5">
+        {!bubbleDismissed && (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => setIsOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setIsOpen(true);
+              }
+            }}
+            className="sarla-bubble-in relative max-w-[235px] sm:max-w-[265px] rounded-2xl rounded-br-sm bg-white border border-orange-200 shadow-xl px-3.5 py-2.5 pr-7 text-left text-[12px] leading-snug text-[#3d0c02] cursor-pointer hover:border-[#ff9933] transition-colors"
+          >
+            <button
+              type="button"
+              onClick={dismissBubble}
+              aria-label={labels.dismissBubbleLabel}
+              className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full text-[#7d2e00]/70 hover:text-[#7d2e00] hover:bg-orange-50 text-[11px] font-bold flex items-center justify-center border-none bg-transparent cursor-pointer"
+            >
+              ×
+            </button>
+            <p className="m-0 font-semibold text-[#3d0c02]">{labels.proactiveGreeting}</p>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label={labels.triggerLabel}
-          className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#9e3c00] hover:bg-[#7d2e00] text-white font-extrabold text-xs sm:text-sm shadow-lg border border-orange-300 flex items-center gap-2 cursor-pointer transition-colors"
+          aria-label={`${labels.assistantTitle} — ${labels.assistantRole}`}
+          className="relative group min-h-[56px] pl-1.5 pr-4 py-1.5 rounded-full bg-gradient-to-r from-[#8b2f00] to-[#b54800] hover:from-[#702500] hover:to-[#9e3c00] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2.5 cursor-pointer transition-all"
         >
-          <span aria-hidden="true">✨</span>
-          <span>{labels.triggerLabel}</span>
+          <span className="relative">
+            <SarlaAvatar sizeClass="w-11 h-11" speaking={false} />
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#8b2f00]"
+            />
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span>{labels.assistantTitle}</span>
+            <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline">
+              {labels.assistantRole}
+            </span>
+          </span>
         </button>
       </div>
     );
@@ -391,16 +505,40 @@ export default function AstroChatDrawer() {
       className="fixed bottom-4 right-4 z-50 w-[min(94vw,420px)] max-h-[86vh] flex flex-col bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden"
     >
       {/* Header */}
-      <div className="bg-[#9e3c00] text-white px-4 py-3 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <div className="font-extrabold text-sm truncate">✨ {labels.assistantTitle}</div>
-          <div className="text-[11px] text-orange-100 truncate">
-            {astrologyContext
-              ? `${astrologyContext.rashi} · ${astrologyContext.nakshatra} Pada ${astrologyContext.pada} (${astrologyContext.namaakshara.join('/')})`
-              : labels.clientComputeSubtitle}
+      <div className="bg-gradient-to-r from-[#8b2f00] to-[#b54800] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <SarlaAvatar
+            sizeClass="w-10 h-10"
+            speaking={isStreaming || speech.isSpeaking}
+          />
+          <div className="min-w-0">
+            <div className="font-extrabold text-sm leading-tight truncate">
+              {labels.assistantTitle}
+            </div>
+            <div className="text-[10.5px] font-semibold text-amber-100 truncate">
+              {labels.assistantRole}
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
+          {speech.supported && (
+            <button
+              type="button"
+              onClick={toggleVoice}
+              aria-pressed={voiceEnabled}
+              title={voiceEnabled ? labels.voiceOnLabel : labels.voiceOffLabel}
+              className={`px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer flex items-center gap-1 transition-colors ${
+                voiceEnabled
+                  ? 'bg-amber-300 text-[#5a2200] border-amber-200'
+                  : 'bg-white/15 hover:bg-white/25 text-white border-white/20'
+              }`}
+            >
+              <span aria-hidden="true">{voiceEnabled ? '🔊' : '🔇'}</span>
+              <span className="hidden sm:inline">
+                {voiceEnabled ? labels.voiceOnLabel : labels.voiceOffLabel}
+              </span>
+            </button>
+          )}
           {messages.length > 0 && (
             <button
               type="button"
@@ -412,9 +550,9 @@ export default function AstroChatDrawer() {
           )}
           <button
             type="button"
-            onClick={() => setIsOpen(false)}
+            onClick={handleClose}
             aria-label={labels.closeLabel}
-            className="min-w-[34px] min-h-[34px] rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm border-none cursor-pointer flex items-center justify-center"
+            className="min-w-[32px] min-h-[32px] rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-sm border-none cursor-pointer flex items-center justify-center"
           >
             ✕
           </button>
@@ -427,6 +565,8 @@ export default function AstroChatDrawer() {
           {astrologyContext ? (
             <div className="space-y-0.5">
               <span>
+                {astrologyContext.rashi} · {astrologyContext.nakshatra}
+                {astrologyContext.birthTimeKnown ? ` P${astrologyContext.pada}` : ''} ·{' '}
                 <strong>{astrologyContext.namaakshara.join(', ')}</strong>
                 {astrologyContext.isCuspBorderline && astrologyContext.adjacentPadaSyllables
                   ? ` · ${labels.cuspAdjLabel}: ${astrologyContext.adjacentPadaSyllables.join(', ')}`
@@ -496,21 +636,50 @@ export default function AstroChatDrawer() {
           <>
             {messages.length === 0 && (
               <div className="space-y-2.5">
-                <div className="text-xs text-[#5a2200] bg-orange-50/70 border border-orange-100 rounded-xl p-3 leading-relaxed">
-                  {labels.emptyIntro}
+                <div className="flex items-start gap-2">
+                  <SarlaAvatar
+                    sizeClass="w-8 h-8"
+                    speaking={speech.speakingId === 'greeting'}
+                  />
+                  <div className="flex-1 text-xs text-[#3d0c02] bg-orange-50/90 border border-orange-200 rounded-2xl rounded-tl-sm p-3 leading-relaxed space-y-1.5 shadow-2xs">
+                    <p className="m-0 font-semibold">{labels.emptyIntro}</p>
+                    <p className="m-0 text-[10px] text-[#7d2e00]/80">
+                      {labels.emptyPrivacyHint}
+                    </p>
+                    {speech.supported && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          speech.speakingId === 'greeting'
+                            ? speech.stop()
+                            : speech.speak(labels.emptyIntro, 'greeting')
+                        }
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9e3c00] hover:underline bg-transparent border-none p-0 cursor-pointer"
+                      >
+                        <span aria-hidden="true">
+                          {speech.speakingId === 'greeting' ? '⏹' : '🔊'}
+                        </span>
+                        <span>
+                          {speech.speakingId === 'greeting'
+                            ? labels.stopListenLabel
+                            : labels.listenLabel}
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 pl-10">
                   {[
+                    labels.quickFuturePrompt,
                     labels.quickSyllablePrompt,
-                    labels.quickNriPrompt,
-                    labels.quickBlendPrompt,
+                    labels.quickNumerologyPrompt,
                   ].map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       disabled={requiresTurnstileBeforeStart || isStreaming}
-                      onClick={() => void sendMessageText(prompt)}
-                      className="text-left text-[11px] font-semibold text-[#7d2e00] bg-white hover:bg-orange-50 border border-orange-200 rounded-full px-3 py-1.5 cursor-pointer disabled:opacity-50"
+                      onClick={() => handleStarterClick(prompt)}
+                      className="text-left text-[11px] font-semibold text-[#7d2e00] bg-white hover:bg-orange-50 border border-orange-300 rounded-full px-3 py-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                     >
                       {prompt}
                     </button>
@@ -519,32 +688,68 @@ export default function AstroChatDrawer() {
               </div>
             )}
 
-            {messages.map((m) => (
-              <div key={m.id} className="space-y-2">
-                <div
-                  className={`rounded-xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
-                    m.role === 'user'
-                      ? 'bg-[#9e3c00] text-white ml-6'
-                      : 'bg-orange-50 border border-orange-100 text-[#3d0c02] mr-3'
-                  }`}
-                >
-                  {m.text || (isStreaming ? '...' : '')}
-                  {m.metaTag && (
-                    <div className="mt-1.5 text-[10px] text-[#7d2e00]/80 font-semibold">
-                      {m.metaTag}
+            {messages.map((m, idx) => {
+              const isLastStreaming =
+                m.role === 'assistant' && isStreaming && idx === messages.length - 1;
+              const isThisSpeaking = speech.speakingId === m.id;
+              return (
+                <div key={m.id} className="space-y-2">
+                  {m.role === 'user' ? (
+                    <div className="rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-[#9e3c00] text-white ml-8">
+                      {m.text}
+                    </div>
+                  ) : (
+                    <div className="flex items-start gap-2 mr-1">
+                      <SarlaAvatar
+                        sizeClass="w-7 h-7"
+                        speaking={isLastStreaming || isThisSpeaking}
+                      />
+                      <div className="flex-1 min-w-0 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line bg-orange-50 border border-orange-100 text-[#3d0c02]">
+                        {m.text || (isStreaming ? '...' : '')}
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <span className="text-[10px] text-[#7d2e00]/80 font-semibold truncate">
+                            {m.metaTag || ''}
+                          </span>
+                          {speech.supported && m.text && !isLastStreaming && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                isThisSpeaking
+                                  ? speech.stop()
+                                  : speech.speak(m.text, m.id)
+                              }
+                              aria-label={
+                                isThisSpeaking
+                                  ? labels.stopListenLabel
+                                  : labels.listenLabel
+                              }
+                              className="inline-flex items-center gap-1 text-[10px] font-bold text-[#9e3c00] hover:underline bg-transparent border-none p-0 cursor-pointer shrink-0"
+                            >
+                              <span aria-hidden="true">
+                                {isThisSpeaking ? '⏹' : '🔊'}
+                              </span>
+                              <span>
+                                {isThisSpeaking
+                                  ? labels.stopListenLabel
+                                  : labels.listenLabel}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {m.cards && m.cards.length > 0 && (
+                    <div className="grid grid-cols-1 gap-2 pl-9 mr-1">
+                      {m.cards.map((card) => (
+                        <ChatNameCardView key={card.id} card={card} labels={labels} />
+                      ))}
                     </div>
                   )}
                 </div>
-
-                {m.cards && m.cards.length > 0 && (
-                  <div className="grid grid-cols-1 gap-2 mr-3">
-                    {m.cards.map((card) => (
-                      <ChatNameCardView key={card.id} card={card} labels={labels} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </>
         )}
 

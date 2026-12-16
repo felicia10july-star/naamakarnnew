@@ -3,7 +3,14 @@ import type { Locale } from '@/lib/seo/locales';
 export interface ChatUiStrings {
   triggerLabel: string;
   assistantTitle: string;
+  assistantRole: string;
   closeLabel: string;
+  dismissBubbleLabel: string;
+  proactiveGreeting: string;
+  voiceOnLabel: string;
+  voiceOffLabel: string;
+  listenLabel: string;
+  stopListenLabel: string;
   clientComputeSubtitle: string;
   dobToggleCompute: string;
   dobToggleUpdate: string;
@@ -29,9 +36,12 @@ export interface ChatUiStrings {
   lagnaOmitted: string;
   cuspAdjLabel: string;
   emptyIntro: string;
+  emptyPrivacyHint: string;
   moolankLabel: string;
   bhagyankLabel: string;
+  quickFuturePrompt: string;
   quickSyllablePrompt: string;
+  quickNumerologyPrompt: string;
   quickNriPrompt: string;
   quickBlendPrompt: string;
 }
@@ -39,8 +49,16 @@ export interface ChatUiStrings {
 export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
   en: {
     triggerLabel: 'Ask Mrs. Sarla',
-    assistantTitle: 'Mrs. Sarla · Naamakaran',
-    closeLabel: 'Close naming assistant',
+    assistantTitle: 'Mrs. Sarla',
+    assistantRole: 'Vedic Astrologer & Numerologist',
+    closeLabel: 'Close Mrs. Sarla chat',
+    dismissBubbleLabel: 'Dismiss greeting',
+    proactiveGreeting:
+      "Namaste! I am Mrs. Sarla. Do you want to know more about your child's future?",
+    voiceOnLabel: 'Voice On',
+    voiceOffLabel: 'Voice',
+    listenLabel: 'Listen',
+    stopListenLabel: 'Stop',
     clientComputeSubtitle: 'Client-Compute · Zero Birth PII Stored',
     dobToggleCompute: 'Add Birth Details',
     dobToggleUpdate: 'Update Birth Details',
@@ -66,17 +84,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     lagnaOmitted: 'Lagna omitted (approx time)',
     cuspAdjLabel: '±1° Cusp adj',
     emptyIntro:
-      'Namaste and warm Ashirwad to your little one. I am Mrs. Sarla, your AI-assisted Vedic naming advisor at Naamakaran. Share your preferences—or click "Add Birth Details" above so your browser locally computes Rashi, Nakshatra, Moolank, and Bhagyank without sending raw birth data to our server.',
+      "Namaste! I am Mrs. Sarla. Do you want to know more about your child's future?",
+    emptyPrivacyHint:
+      'AI-assisted Vedic guidance · Raw birth date, time & city stay strictly in your browser.',
     moolankLabel: 'Moolank',
     bhagyankLabel: 'Bhagyank',
-    quickSyllablePrompt: 'Suggest names for my current Nakshatra syllables',
+    quickFuturePrompt: "Yes, tell me about my child's future",
+    quickSyllablePrompt: 'Suggest Vedic baby names',
+    quickNumerologyPrompt: 'Check name numerology',
     quickNriPrompt: 'Short NRI-friendly names without retroflex clusters',
     quickBlendPrompt: 'Combine Rahul + Priya matching my Rashi',
   },
   hi: {
     triggerLabel: 'श्रीमती सरला से पूछें',
-    assistantTitle: 'श्रीमती सरला · नामकरण',
+    assistantTitle: 'श्रीमती सरला',
+    assistantRole: 'वैदिक ज्योतिषाचार्य एवं अंकशास्त्री',
     closeLabel: 'सहायक बंद करें',
+    dismissBubbleLabel: 'संदेश बंद करें',
+    proactiveGreeting:
+      'नमस्ते! मैं श्रीमती सरला हूँ। क्या आप अपने बच्चे के भविष्य के बारे में जानना चाहते हैं?',
+    voiceOnLabel: 'आवाज़ चालू',
+    voiceOffLabel: 'सुनें',
+    listenLabel: 'सुनें',
+    stopListenLabel: 'रोकें',
     clientComputeSubtitle: 'ब्राउज़र-गणना · जन्म डेटा सर्वर पर नहीं',
     dobToggleCompute: 'जन्म विवरण जोड़ें',
     dobToggleUpdate: 'जन्म विवरण बदलें',
@@ -102,17 +132,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     lagnaOmitted: 'लग्न अनुपलब्ध (अनुमानित समय)',
     cuspAdjLabel: '±1° संधि अक्षर',
     emptyIntro:
-      'नमस्ते और नन्हे मेहमान को आशीर्वाद। मैं श्रीमती सरला हूँ (AI-सहायित वैदिक नामकरण मार्गदर्शिका)। अपनी पसंद बताएं, या ऊपर "जन्म विवरण जोड़ें" पर क्लिक करें—राशि, नक्षत्र, मूलांक और भाग्यांक केवल आपके ब्राउज़र में सुरक्षित रूप से निकाले जाते हैं।',
+      'नमस्ते! मैं श्रीमती सरला हूँ। क्या आप अपने बच्चे के भविष्य के बारे में जानना चाहते हैं?',
+    emptyPrivacyHint:
+      'AI-सहायित वैदिक मार्गदर्शन · जन्म तिथि, समय व शहर केवल आपके ब्राउज़र में रहते हैं।',
     moolankLabel: 'मूलांक',
     bhagyankLabel: 'भाग्यांक',
-    quickSyllablePrompt: 'मेरे नक्षत्र के अनुसार नाम सुझाएं',
+    quickFuturePrompt: 'हाँ, मेरे बच्चे के भविष्य और गुणों के बारे में बताएं',
+    quickSyllablePrompt: 'वैदिक बेबी नाम सुझाएं',
+    quickNumerologyPrompt: 'नाम का अंकशास्त्र जांचें',
     quickNriPrompt: 'सरल और छोटे संस्कृत नाम (NRI)',
     quickBlendPrompt: 'माता-पिता के नाम जोड़कर नाम बनाएं',
   },
   ta: {
     triggerLabel: 'பெயர் உதவியாளர்',
-    assistantTitle: 'திருமதி சரளா · நாமகரன்',
+    assistantTitle: 'திருமதி சரளா',
+    assistantRole: 'வேத ஜோதிடர் & எண் கணித நிபுணர்',
     closeLabel: 'உதவியாளரை மூடு',
+    dismissBubbleLabel: 'மூடு',
+    proactiveGreeting:
+      'வணக்கம்! நான் திருமதி சரளா. உங்கள் குழந்தையின் எதிர்காலம் பற்றி அறிய விரும்புகிறீர்களா?',
+    voiceOnLabel: 'குரல்',
+    voiceOffLabel: 'கேள்',
+    listenLabel: 'கேள்',
+    stopListenLabel: 'நிறுத்து',
     clientComputeSubtitle: 'உலாவி கணக்கீடு · தரவு சேமிக்கப்படாது',
     dobToggleCompute: 'பிறந்த விவரம் சேர்',
     dobToggleUpdate: 'விவரம் மாற்று',
@@ -138,17 +180,28 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     lagnaOmitted: 'லக்னம் தவிர்க்கப்பட்டது',
     cuspAdjLabel: '±1° எல்லை எழுத்துகள்',
     emptyIntro:
-      'நட்சத்திர எழுத்துகள், சம்ஸ்கிருத அர்த்தங்கள் மற்றும் எண் கணிதம் குறித்து கேளுங்கள்.',
+      'வணக்கம்! நான் திருமதி சரளா. உங்கள் குழந்தையின் எதிர்காலம் பற்றி அறிய விரும்புகிறீர்களா?',
+    emptyPrivacyHint: 'AI வழிகாட்டல் · பிறந்த விவரங்கள் உங்கள் உலாவியில் மட்டுமே.',
     moolankLabel: 'மூலாங்க்',
     bhagyankLabel: 'பாக்யாங்க்',
-    quickSyllablePrompt: 'என் நட்சத்திர எழுத்து பெயர்கள் காட்டு',
+    quickFuturePrompt: 'ஆம், என் குழந்தையின் எதிர்காலம் பற்றி சொல்லுங்கள்',
+    quickSyllablePrompt: 'வேத குழந்தை பெயர்கள் பரிந்துரைக்கவும்',
+    quickNumerologyPrompt: 'பெயர் எண் கணிதம் சரிபார்',
     quickNriPrompt: 'எளிதாக உச்சரிக்கும் சிறிய பெயர்கள்',
     quickBlendPrompt: 'தாய் தந்தை பெயர் இணைப்பு',
   },
   te: {
     triggerLabel: 'పేరు సహాయకుడు',
-    assistantTitle: 'శ్రీమతి సరళ · నామకరణ్',
+    assistantTitle: 'శ్రీమతి సరళ',
+    assistantRole: 'వేద జ్యోతిష్కులు & సంఖ్యాశాస్త్ర నిపుణురాలు',
     closeLabel: 'సహాయకుడిని మూసివేయి',
+    dismissBubbleLabel: 'మూసివేయి',
+    proactiveGreeting:
+      'నమస్తే! నేను శ్రీమతి సరళను. మీ బిడ్డ భవిష్యత్తు గురించి తెలుసుకోవాలనుకుంటున్నారా?',
+    voiceOnLabel: 'వాయిస్',
+    voiceOffLabel: 'వినండి',
+    listenLabel: 'వినండి',
+    stopListenLabel: 'ఆపండి',
     clientComputeSubtitle: 'బ్రౌజర్ గణన · డేటా నిల్వ చేయబడదు',
     dobToggleCompute: 'పుట్టిన వివరాలు చేర్చు',
     dobToggleUpdate: 'వివరాలు మార్చు',
@@ -173,17 +226,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'సందేశం',
     lagnaOmitted: 'లగ్నం వదిలివేయబడింది',
     cuspAdjLabel: '±1° సరిహద్దు అక్షరాలు',
-    emptyIntro: 'నక్షత్ర అక్షరాలు, సంస్కృత అర్థాలు మరియు సంఖ్యాశాస్త్రం గురించి అడగండి.',
+    emptyIntro:
+      'నమస్తే! నేను శ్రీమతి సరళను. మీ బిడ్డ భవిష్యత్తు గురించి తెలుసుకోవాలనుకుంటున్నారా?',
+    emptyPrivacyHint: 'AI మార్గదర్శకత్వం · పుట్టిన వివరాలు మీ బ్రౌజర్‌లోనే ఉంటాయి.',
     moolankLabel: 'మూలాంక్',
     bhagyankLabel: 'భాగ్యాంక్',
-    quickSyllablePrompt: 'నా నక్షత్రానికి తగిన పేర్లు చూపించు',
+    quickFuturePrompt: 'అవును, నా బిడ్డ భవిష్యత్తు గురించి చెప్పండి',
+    quickSyllablePrompt: 'వేద శిశు పేర్లను సూచించండి',
+    quickNumerologyPrompt: 'పేరు సంఖ్యాశాస్త్రం తనిఖీ చేయండి',
     quickNriPrompt: 'సులభంగా పలికే చిన్న పేర్లు (NRI)',
     quickBlendPrompt: 'తల్లిదండ్రుల పేర్ల కలయిక',
   },
   kn: {
     triggerLabel: 'ಹೆಸರು ಸಹಾಯಕ',
-    assistantTitle: 'ಶ್ರೀಮತಿ ಸರಳಾ · ನಾಮಕರಣ',
+    assistantTitle: 'ಶ್ರೀಮತಿ ಸರಳಾ',
+    assistantRole: 'ವೇದ ಜ್ಯೋತಿಷಿ & ಸಂಖ್ಯಾಶಾಸ್ತ್ರಜ್ಞರು',
     closeLabel: 'ಮುಚ್ಚಿ',
+    dismissBubbleLabel: 'ಮುಚ್ಚಿ',
+    proactiveGreeting:
+      'ನಮಸ್ತೆ! ನಾನು ಶ್ರೀಮತಿ ಸರಳಾ. ನಿಮ್ಮ ಮಗುವಿನ ಭವಿಷ್ಯದ ಬಗ್ಗೆ ತಿಳಿಯಲು ಬಯಸುವಿರಾ?',
+    voiceOnLabel: 'ಧ್ವನಿ',
+    voiceOffLabel: 'ಆಲಿಸಿ',
+    listenLabel: 'ಆಲಿಸಿ',
+    stopListenLabel: 'ನಿಲ್ಲಿಸಿ',
     clientComputeSubtitle: 'ಬ್ರೌಸರ್ ಗಣನೆ · ಡೇಟಾ ಸಂಗ್ರಹವಿಲ್ಲ',
     dobToggleCompute: 'ಜನ್ಮ ವಿವರ ಸೇರಿಸಿ',
     dobToggleUpdate: 'ವಿವರ ಬದಲಾಯಿಸಿ',
@@ -208,17 +273,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'ಸುತ್ತು',
     lagnaOmitted: 'ಲಗ್ನ ಹೊರಗಿಡಲಾಗಿದೆ',
     cuspAdjLabel: '±1° ಗಡಿ ಅಕ್ಷರಗಳು',
-    emptyIntro: 'ನಕ್ಷತ್ರ ಅಕ್ಷರಗಳು, ಸಂಸ್ಕೃತ ಅರ್ಥಗಳು ಮತ್ತು ಸಂಖ್ಯಾಶಾಸ್ತ್ರದ ಬಗ್ಗೆ ಕೇಳಿ.',
+    emptyIntro:
+      'ನಮಸ್ತೆ! ನಾನು ಶ್ರೀಮತಿ ಸರಳಾ. ನಿಮ್ಮ ಮಗುವಿನ ಭವಿಷ್ಯದ ಬಗ್ಗೆ ತಿಳಿಯಲು ಬಯಸುವಿರಾ?',
+    emptyPrivacyHint: 'AI ಮಾರ್ಗದರ್ಶನ · ಜನ್ಮ ವಿವರಗಳು ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಇರುತ್ತವೆ.',
     moolankLabel: 'ಮೂಲಾಂಕ',
     bhagyankLabel: 'ಭಾಗ್ಯಾಂಕ',
-    quickSyllablePrompt: 'ನನ್ನ ನಕ್ಷತ್ರದ ಹೆಸರುಗಳನ್ನು ಸೂಚಿಸಿ',
+    quickFuturePrompt: 'ಹೌದು, ನನ್ನ ಮಗುವಿನ ಭವಿಷ್ಯದ ಬಗ್ಗೆ ತಿಳಿಸಿ',
+    quickSyllablePrompt: 'ವೇದ ಶಿಶು ಹೆಸರುಗಳನ್ನು ಸೂಚಿಸಿ',
+    quickNumerologyPrompt: 'ಹೆಸರಿನ ಸಂಖ್ಯಾಶಾಸ್ತ್ರ ಪರಿಶೀಲಿಸಿ',
     quickNriPrompt: 'ಸರಳ ಸಂಸ್ಕೃತ ಹೆಸರುಗಳು (NRI)',
     quickBlendPrompt: 'ತಂದೆ-ತಾಯಿ ಹೆಸರುಗಳ ಮಿಶ್ರಣ',
   },
   ml: {
     triggerLabel: 'പേര് സഹായി',
-    assistantTitle: 'ശ്രീമതി സരള · നാമകരണം',
+    assistantTitle: 'ശ്രീമതി സരള',
+    assistantRole: 'വേദ ജ്യോതിഷിയും സംഖ്യാശാസ്ത്ര വിദഗ്ധയും',
     closeLabel: 'അടയ്ക്കുക',
+    dismissBubbleLabel: 'അടയ്ക്കുക',
+    proactiveGreeting:
+      'നമസ്തേ! ഞാൻ ശ്രീമതി സരളയാണ്. നിങ്ങളുടെ കുഞ്ഞിന്റെ ഭാവിയെക്കുറിച്ച് അറിയാൻ ആഗ്രഹമുണ്ടോ?',
+    voiceOnLabel: 'ശബ്ദം',
+    voiceOffLabel: 'കേൾക്കുക',
+    listenLabel: 'കേൾക്കുക',
+    stopListenLabel: 'നിർത്തുക',
     clientComputeSubtitle: 'ബ്രൗസർ ഗണന · വിവരങ്ങൾ സൂക്ഷിക്കില്ല',
     dobToggleCompute: 'ജനന വിവരങ്ങൾ ചേർക്കുക',
     dobToggleUpdate: 'വിവരങ്ങൾ മാറ്റുക',
@@ -243,17 +320,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'തവണ',
     lagnaOmitted: 'ലഗ്നം ഒഴിവാക്കി',
     cuspAdjLabel: '±1° അതിർത്തി അക്ഷരങ്ങൾ',
-    emptyIntro: 'നക്ഷത്ര അക്ഷരങ്ങൾ, സംസ്കൃത അർത്ഥങ്ങൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കുക.',
+    emptyIntro:
+      'നമസ്തേ! ഞാൻ ശ്രീമതി സരളയാണ്. നിങ്ങളുടെ കുഞ്ഞിന്റെ ഭാവിയെക്കുറിച്ച് അറിയാൻ ആഗ്രഹമുണ്ടോ?',
+    emptyPrivacyHint: 'AI മാർഗ്ഗനിർദ്ദേശം · ജനന വിവരങ്ങൾ ബ്രൗസറിൽ മാത്രമാണ്.',
     moolankLabel: 'മൂലാങ്ക്',
     bhagyankLabel: 'ഭാഗ്യാങ്ക്',
-    quickSyllablePrompt: 'എന്റെ നക്ഷത്ര പേരുകൾ നിർദ്ദേശിക്കുക',
+    quickFuturePrompt: 'അതെ, എന്റെ കുഞ്ഞിന്റെ ഭാവിയെക്കുറിച്ച് പറയൂ',
+    quickSyllablePrompt: 'വേദ കുഞ്ഞിന്റെ പേരുകൾ നിർദ്ദേശിക്കുക',
+    quickNumerologyPrompt: 'പേരിന്റെ സംഖ്യാശാസ്ത്രം പരിശോധിക്കുക',
     quickNriPrompt: 'ലളിതമായ ചെറിയ പേരുകൾ (NRI)',
     quickBlendPrompt: 'അച്ഛന്റെയും അമ്മയുടെയും പേരുകൾ ചേർക്കുക',
   },
   bn: {
     triggerLabel: 'নাম সহায়ক',
-    assistantTitle: 'শ্রীমতী সরলা · নামকরণ',
+    assistantTitle: 'শ্রীমতী সরলা',
+    assistantRole: 'বৈদিক জ্যোতিষী ও সংখ্যাতত্ত্ববিদ',
     closeLabel: 'বন্ধ করুন',
+    dismissBubbleLabel: 'বন্ধ করুন',
+    proactiveGreeting:
+      'নমস্তে! আমি শ্রীমতী সরলা। আপনি কি আপনার সন্তানের ভবিষ্যৎ সম্পর্কে জানতে চান?',
+    voiceOnLabel: 'কণ্ঠ',
+    voiceOffLabel: 'শুনুন',
+    listenLabel: 'শুনুন',
+    stopListenLabel: 'থামান',
     clientComputeSubtitle: 'ব্রাউজার গণনা · কোনো ডেটা সংরক্ষিত নয়',
     dobToggleCompute: 'জন্ম বিবরণ যোগ করুন',
     dobToggleUpdate: 'বিবরণ পরিবর্তন করুন',
@@ -278,17 +367,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'ধাপ',
     lagnaOmitted: 'লগ্ন বাদ দেওয়া হয়েছে',
     cuspAdjLabel: '±1° সীমান্ত অক্ষর',
-    emptyIntro: 'নক্ষত্র অক্ষর, সংস্কৃত অর্থ এবং সংখ্যাতত্ত্ব সম্পর্কে জিজ্ঞাসা করুন।',
+    emptyIntro:
+      'নমস্তে! আমি শ্রীমতী সরলা। আপনি কি আপনার সন্তানের ভবিষ্যৎ সম্পর্কে জানতে চান?',
+    emptyPrivacyHint: 'AI নির্দেশনা · জন্ম তথ্য আপনার ব্রাউজারেই থাকে।',
     moolankLabel: 'মূলাঙ্ক',
     bhagyankLabel: 'ভাগ্যাঙ্ক',
-    quickSyllablePrompt: 'আমার নক্ষত্র অনুযায়ী নাম দেখান',
+    quickFuturePrompt: 'হ্যাঁ, আমার সন্তানের ভবিষ্যৎ সম্পর্কে বলুন',
+    quickSyllablePrompt: 'বৈদিক শিশুর নাম প্রস্তাব করুন',
+    quickNumerologyPrompt: 'নামের সংখ্যাতত্ত্ব যাচাই করুন',
     quickNriPrompt: 'সহজ ও ছোট সংস্কৃত নাম (NRI)',
     quickBlendPrompt: 'মা-বাবার নাম মিলিয়ে নাম তৈরি',
   },
   gu: {
     triggerLabel: 'નામ સહાયક',
-    assistantTitle: 'શ્રીમતી સરલા · નામકરણ',
+    assistantTitle: 'શ્રીમતી સરલા',
+    assistantRole: 'વૈદિક જ્યોતિષી અને અંકશાસ્ત્રી',
     closeLabel: 'બંધ કરો',
+    dismissBubbleLabel: 'બંધ કરો',
+    proactiveGreeting:
+      'નમસ્તે! હું શ્રીમતી સરલા છું. શું તમે તમારા બાળકના ભવિષ્ય વિશે જાણવા માંગો છો?',
+    voiceOnLabel: 'અવાજ',
+    voiceOffLabel: 'સાંભળો',
+    listenLabel: 'સાંભળો',
+    stopListenLabel: 'રોકો',
     clientComputeSubtitle: 'બ્રાઉઝર ગણતરી · ડેટા સાચવાતો નથી',
     dobToggleCompute: 'જન્મ વિગત ઉમેરો',
     dobToggleUpdate: 'વિગત બદલો',
@@ -313,17 +414,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'ક્રમ',
     lagnaOmitted: 'લગ્ન બાકાત',
     cuspAdjLabel: '±1° સીમા અક્ષરો',
-    emptyIntro: 'નક્ષત્ર અક્ષરો, સંસ્કૃત અર્થ અને અંકશાસ્ત્ર વિશે પૂછો.',
+    emptyIntro:
+      'નમસ્તે! હું શ્રીમતી સરલા છું. શું તમે તમારા બાળકના ભવિષ્ય વિશે જાણવા માંગો છો?',
+    emptyPrivacyHint: 'AI માર્ગદર્શન · જન્મ વિગતો ફક્ત બ્રાઉઝરમાં રહે છે.',
     moolankLabel: 'મૂળાંક',
     bhagyankLabel: 'ભાગ્યાંક',
-    quickSyllablePrompt: 'મારા નક્ષત્ર મુજબ નામો બતાવો',
+    quickFuturePrompt: 'હા, મારા બાળકના ભવિષ્ય વિશે જણાવો',
+    quickSyllablePrompt: 'વૈદિક બાળકના નામો સૂચવો',
+    quickNumerologyPrompt: 'નામનું અંકશાસ્ત્ર તપાસો',
     quickNriPrompt: 'સરળ અને ટૂંકા નામો (NRI)',
     quickBlendPrompt: 'માતા-પિતાના નામ જોડો',
   },
   pa: {
     triggerLabel: 'ਨਾਮ ਸਹਾਇਕ',
-    assistantTitle: 'ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ · ਨਾਮਕਰਣ',
+    assistantTitle: 'ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ',
+    assistantRole: 'ਵੈਦਿਕ ਜੋਤਸ਼ੀ ਅਤੇ ਅੰਕ ਵਿਗਿਆਨੀ',
     closeLabel: 'ਬੰਦ ਕਰੋ',
+    dismissBubbleLabel: 'ਬੰਦ ਕਰੋ',
+    proactiveGreeting:
+      'ਨਮਸਤੇ! ਮੈਂ ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ ਹਾਂ। ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਬੱਚੇ ਦੇ ਭਵਿੱਖ ਬਾਰੇ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹੋ?',
+    voiceOnLabel: 'ਆਵਾਜ਼',
+    voiceOffLabel: 'ਸੁਣੋ',
+    listenLabel: 'ਸੁਣੋ',
+    stopListenLabel: 'ਰੋਕੋ',
     clientComputeSubtitle: 'ਬ੍ਰਾਊਜ਼ਰ ਗਣਨਾ · ਕੋਈ ਡਾਟਾ ਸਟੋਰ ਨਹੀਂ',
     dobToggleCompute: 'ਜਨਮ ਵੇਰਵਾ ਜੋੜੋ',
     dobToggleUpdate: 'ਵੇਰਵਾ ਬਦਲੋ',
@@ -348,17 +461,29 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'ਵਾਰੀ',
     lagnaOmitted: 'ਲਗਨ ਛੱਡਿਆ ਗਿਆ',
     cuspAdjLabel: '±1° ਸੀਮਾ ਅੱਖਰ',
-    emptyIntro: 'ਨਕਸ਼ੱਤਰ ਅੱਖਰਾਂ, ਸੰਸਕ੍ਰਿਤ ਅਰਥਾਂ ਅਤੇ ਅੰਕ ਵਿਗਿਆਨ ਬਾਰੇ ਪੁੱਛੋ।',
+    emptyIntro:
+      'ਨਮਸਤੇ! ਮੈਂ ਸ਼੍ਰੀਮਤੀ ਸਰਲਾ ਹਾਂ। ਕੀ ਤੁਸੀਂ ਆਪਣੇ ਬੱਚੇ ਦੇ ਭਵਿੱਖ ਬਾਰੇ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹੋ?',
+    emptyPrivacyHint: 'AI ਮਾਰਗਦਰਸ਼ਨ · ਜਨਮ ਵੇਰਵੇ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਰਹਿੰਦੇ ਹਨ।',
     moolankLabel: 'ਮੂਲਾਂਕ',
     bhagyankLabel: 'ਭਾਗਿਆਂਕ',
-    quickSyllablePrompt: 'ਮੇਰੇ ਨਕਸ਼ੱਤਰ ਅਨੁਸਾਰ ਨਾਮ ਦੱਸੋ',
+    quickFuturePrompt: 'ਹਾਂ, ਮੇਰੇ ਬੱਚੇ ਦੇ ਭਵਿੱਖ ਬਾਰੇ ਦੱਸੋ',
+    quickSyllablePrompt: 'ਵੈਦਿਕ ਬੱਚੇ ਦੇ ਨਾਮ ਸੁਝਾਓ',
+    quickNumerologyPrompt: 'ਨਾਮ ਦਾ ਅੰਕ ਵਿਗਿਆਨ ਜਾਂਚੋ',
     quickNriPrompt: 'ਆਸਾਨ ਛੋਟੇ ਨਾਮ (NRI)',
     quickBlendPrompt: 'ਮਾਤਾ-ਪਿਤਾ ਦੇ ਨਾਮ ਮਿਲਾਓ',
   },
   mr: {
     triggerLabel: 'श्रीमती सरला यांना विचारा',
-    assistantTitle: 'श्रीमती सरला · नामकरण',
+    assistantTitle: 'श्रीमती सरला',
+    assistantRole: 'वैदिक ज्योतिषाचार्य आणि अंकशास्त्रज्ञ',
     closeLabel: 'बंद करा',
+    dismissBubbleLabel: 'बंद करा',
+    proactiveGreeting:
+      'नमस्ते! मी श्रीमती सरला आहे. तुम्हाला तुमच्या बाळाच्या भविष्याबद्दल जाणून घ्यायचे आहे का?',
+    voiceOnLabel: 'आवाज चालू',
+    voiceOffLabel: 'ऐका',
+    listenLabel: 'ऐका',
+    stopListenLabel: 'थांबवा',
     clientComputeSubtitle: 'ब्राउझर गणना · माहिती साठवली जात नाही',
     dobToggleCompute: 'जन्म तपशील जोडा',
     dobToggleUpdate: 'तपशील बदला',
@@ -383,10 +508,15 @@ export const CHAT_UI_STRINGS: Record<Locale, ChatUiStrings> = {
     turnLabel: 'प्रश्न',
     lagnaOmitted: 'लग्न वगळले (अंदाजे वेळ)',
     cuspAdjLabel: '±1° संधी अक्षरे',
-    emptyIntro: 'नमस्ते आणि बाळाला आशीर्वाद. मी श्रीमती सरला (AI-सहायित वैदिक नामकरण मार्गदर्शिका). नक्षत्र अक्षरे, संस्कृत अर्थ, मूलांक आणि भाग्यांक बद्दल विचारा.',
+    emptyIntro:
+      'नमस्ते! मी श्रीमती सरला आहे. तुम्हाला तुमच्या बाळाच्या भविष्याबद्दल जाणून घ्यायचे आहे का?',
+    emptyPrivacyHint:
+      'AI-सहायित वैदिक मार्गदर्शन · जन्मतारीख, वेळ आणि शहर फक्त ब्राउझरमध्ये राहतात.',
     moolankLabel: 'मूलांक',
     bhagyankLabel: 'भाग्यांक',
-    quickSyllablePrompt: 'माझ्या नक्षत्रानुसार नावे सुचवा',
+    quickFuturePrompt: 'हो, माझ्या बाळाच्या भविष्याबद्दल सांगा',
+    quickSyllablePrompt: 'वैदिक बाळांची नावे सुचवा',
+    quickNumerologyPrompt: 'नावाचे अंकशास्त्र तपासा',
     quickNriPrompt: 'सोपी आणि छोटी संस्कृत नावे (NRI)',
     quickBlendPrompt: 'आई-वडिलांच्या नावांचे मिश्रण करा',
   },
