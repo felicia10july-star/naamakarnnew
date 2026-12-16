@@ -38,10 +38,13 @@ export function stripMarkdownForSpeech(raw: string): string {
 
 function pickWarmVoice(
   voices: SpeechSynthesisVoice[],
-  language: string
+  language: string,
+  preferredGender: 'female' | 'male'
 ): SpeechSynthesisVoice | null {
   if (!voices.length) return null;
   const preferredTags = LANG_BCP47[language] || LANG_BCP47.en;
+  const matchTarget = preferredGender === 'male' ? MALE_VOICE_HINTS : FEMALE_VOICE_HINTS;
+  const avoidTarget = preferredGender === 'male' ? FEMALE_VOICE_HINTS : MALE_VOICE_HINTS;
 
   for (const tag of preferredTags) {
     const tagLower = tag.toLowerCase();
@@ -52,26 +55,29 @@ function pickWarmVoice(
     });
     if (!matching.length) continue;
 
-    const female = matching.find(
-      (v) => FEMALE_VOICE_HINTS.test(v.name) && !MALE_VOICE_HINTS.test(v.name)
+    const preferred = matching.find(
+      (v) => matchTarget.test(v.name) && !avoidTarget.test(v.name)
     );
-    if (female) return female;
+    if (preferred) return preferred;
 
-    const nonMale = matching.find((v) => !MALE_VOICE_HINTS.test(v.name));
-    if (nonMale) return nonMale;
+    const neutral = matching.find((v) => !avoidTarget.test(v.name));
+    if (neutral) return neutral;
 
     return matching[0];
   }
 
   return (
-    voices.find((v) => FEMALE_VOICE_HINTS.test(v.name) && !MALE_VOICE_HINTS.test(v.name)) ||
+    voices.find((v) => matchTarget.test(v.name) && !avoidTarget.test(v.name)) ||
     voices.find((v) => /en-in/i.test(v.lang)) ||
     voices[0] ||
     null
   );
 }
 
-export function useSpeechSynthesis(language: string) {
+export function useSpeechSynthesis(
+  language: string,
+  preferredGender: 'female' | 'male' = 'female'
+) {
   const [supported, setSupported] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
@@ -120,15 +126,15 @@ export function useSpeechSynthesis(language: string) {
 
       const utterance = new SpeechSynthesisUtterance(cleaned);
       const voices = voicesRef.current.length ? voicesRef.current : synth.getVoices() || [];
-      const voice = pickWarmVoice(voices, language);
+      const voice = pickWarmVoice(voices, language, preferredGender);
       if (voice) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
       } else {
         utterance.lang = (LANG_BCP47[language] || LANG_BCP47.en)[0];
       }
-      utterance.rate = 0.94;
-      utterance.pitch = 1.02;
+      utterance.rate = preferredGender === 'male' ? 0.93 : 0.94;
+      utterance.pitch = preferredGender === 'male' ? 0.96 : 1.02;
 
       utterance.onstart = () => {
         setIsSpeaking(true);
@@ -145,7 +151,7 @@ export function useSpeechSynthesis(language: string) {
 
       synth.speak(utterance);
     },
-    [supported, language]
+    [supported, language, preferredGender]
   );
 
   return { supported, isSpeaking, speakingId, speak, stop };

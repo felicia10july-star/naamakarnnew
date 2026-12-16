@@ -1,5 +1,10 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { AstrologyContext } from '@/lib/astrology-context';
+import type {
+  CoupleContext,
+  CoupleDurationBucket,
+  CouplePartnerSummary,
+} from '@/lib/milan-compatibility';
 import { ALL_LOCALES, Locale } from '@/lib/seo/locales';
 
 export const MAX_SESSION_TURNS = 15;
@@ -9,6 +14,8 @@ export const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile
 const EPHEMERAL_FALLBACK_SECRET = randomUUID();
 const FORBIDDEN_PII_KEYS = new Set([
   'dob',
+  'dobA',
+  'dobB',
   'dateOfBirth',
   'birthDate',
   'timeOfBirth',
@@ -54,10 +61,14 @@ export interface SanitizedChatMessage {
   content: string;
 }
 
+export type ChatPersona = 'sarla' | 'milan';
+
 export interface SanitizedChatPayload {
+  persona: ChatPersona;
   language: Locale;
   messages: SanitizedChatMessage[];
   astrologyContext: AstrologyContext | null;
+  coupleContext: CoupleContext | null;
   ceremonyConsent: {
     consentConfirmed: boolean;
     ceremonyDate?: string;
@@ -369,6 +380,7 @@ export function sanitizeChatRequestPayload(rawBody: unknown):
   }
 
   const record = rawBody as Record<string, unknown>;
+  const persona: ChatPersona = record.persona === 'milan' ? 'milan' : 'sarla';
   const langRaw = typeof record.language === 'string' ? record.language : 'en';
   const language: Locale = (ALL_LOCALES as readonly string[]).includes(langRaw)
     ? (langRaw as Locale)
@@ -458,6 +470,112 @@ export function sanitizeChatRequestPayload(rawBody: unknown):
     };
   }
 
+  let coupleContext: CoupleContext | null = null;
+  if (record.coupleContext !== undefined && record.coupleContext !== null) {
+    if (typeof record.coupleContext !== 'object' || Array.isArray(record.coupleContext)) {
+      return { ok: false, error: 'coupleContext must be an object or null.' };
+    }
+    const cc = record.coupleContext as Record<string, unknown>;
+    const checkNoPii = (obj: Record<string, unknown>, scope: string): string | null => {
+      for (const key of Object.keys(obj)) {
+        if (FORBIDDEN_PII_KEYS.has(key)) {
+          return `Privacy violation: raw birth PII field '${key}' in ${scope} must stay in-browser and cannot be transmitted to /api/chat.`;
+        }
+      }
+      return null;
+    };
+    const rootErr = checkNoPii(cc, 'coupleContext');
+    if (rootErr) return { ok: false, error: rootErr };
+
+    const sanitizePartner = (
+      rawPartner: unknown,
+      fallbackLabel: string
+    ): { ok: true; data: CouplePartnerSummary } | { ok: false; error: string } => {
+      if (!rawPartner || typeof rawPartner !== 'object' || Array.isArray(rawPartner)) {
+        return { ok: false, error: `Invalid ${fallbackLabel} object in coupleContext.` };
+      }
+      const p = rawPartner as Record<string, unknown>;
+      const pErr = checkNoPii(p, fallbackLabel);
+      if (pErr) return { ok: false, error: pErr };
+      const moolank = Number(p.moolank);
+      const bhagyank = Number(p.bhagyank);
+      const namank = Number(p.namank);
+      const namankCompound = Number(p.namankCompound);
+      const personalYear = Number(p.personalYear);
+      if (
+        !Number.isInteger(moolank) || moolank < 1 || moolank > 9 ||
+        !Number.isInteger(bhagyank) || bhagyank < 1 || bhagyank > 9 ||
+        !Number.isInteger(personalYear) || personalYear < 1 || personalYear > 9
+      ) {
+        return { ok: false, error: `Invalid numerology integers for ${fallbackLabel}.` };
+      }
+      return {
+        ok: true,
+        data: {
+          label: String(p.label || fallbackLabel).replace(/[^A-Za-z\s]/g, '').trim().slice(0, 24) || fallbackLabel,
+          moolank,
+          bhagyank,
+          namank: Number.isFinite(namank) ? Math.trunc(namank) : 0,
+          namankCompound: Number.isFinite(namankCompound) ? Math.trunc(namankCompound) : 0,
+          namankIsMaster: Boolean(p.namankIsMaster),
+          personalYear,
+          rashi: typeof p.rashi === 'string' ? p.rashi.slice(0, 40) : null,
+          nakshatra: typeof p.nakshatra === 'string' ? p.nakshatra.slice(0, 40) : null,
+        },
+      };
+    };
+
+    const pA = sanitizePartner(cc.partnerA, 'Partner A');
+    if (!pA.ok) return pA;
+    const pB = sanitizePartner(cc.partnerB, 'Partner B');
+    if (!pB.ok) return pB;
+
+    const validBuckets = new Set<CoupleDurationBucket>([
+      'under_1_year',
+      '1_to_3_years',
+      'over_3_years',
+    ]);
+    const durationBucket: CoupleDurationBucket = validBuckets.has(
+      cc.durationBucket as CoupleDurationBucket
+    )
+      ? (cc.durationBucket as CoupleDurationBucket)
+      : '1_to_3_years';
+
+    const validRel = new Set(['same', 'friendly', 'neutral', 'growth']);
+    const rel = (v: unknown) =>
+      validRel.has(String(v))
+        ? (String(v) as 'same' | 'friendly' | 'neutral' | 'growth')
+        : 'neutral';
+
+    const scoreNum = Number(cc.compatibilityScorePercent);
+    const compatibilityScorePercent = Number.isFinite(scoreNum)
+      ? Math.min(92, Math.max(45, Math.round(scoreNum)))
+      : 65;
+
+    const compatibilityTier =
+      compatibilityScorePercent >= 80
+        ? 'very_high'
+        : compatibilityScorePercent >= 65
+        ? 'strong'
+        : 'moderate';
+
+    coupleContext = {
+      partnerA: pA.data,
+      partnerB: pB.data,
+      durationBucket,
+      durationLabel: String(cc.durationLabel || durationBucket).slice(0, 32),
+      compatibilityScorePercent,
+      compatibilityTier,
+      compatibilityTierLabel: String(cc.compatibilityTierLabel || '').slice(0, 80),
+      moolankRelation: rel(cc.moolankRelation),
+      bhagyankRelation: rel(cc.bhagyankRelation),
+      namankRelation: rel(cc.namankRelation),
+      currentYear: Number.isInteger(Number(cc.currentYear))
+        ? Number(cc.currentYear)
+        : new Date().getFullYear(),
+    };
+  }
+
   let ceremonyConsent: SanitizedChatPayload['ceremonyConsent'] = null;
   if (record.ceremonyConsent && typeof record.ceremonyConsent === 'object') {
     const c = record.ceremonyConsent as Record<string, unknown>;
@@ -475,9 +593,11 @@ export function sanitizeChatRequestPayload(rawBody: unknown):
   return {
     ok: true,
     data: {
+      persona,
       language,
       messages,
       astrologyContext,
+      coupleContext,
       ceremonyConsent,
     },
   };

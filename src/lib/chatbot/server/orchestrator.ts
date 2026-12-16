@@ -3,8 +3,10 @@ import { AstrologyContext } from '@/lib/astrology-context';
 import { Locale } from '@/lib/seo/locales';
 import { retrieveEditorialContextAuto } from '../rag/retriever';
 import {
+  MILAN_SYSTEM_PROMPT_PREFIX,
   STATIC_SYSTEM_PROMPT_PREFIX,
   buildDynamicTurnContext,
+  buildMilanDynamicContext,
 } from '../system-prompt';
 import {
   CHATBOT_TOOL_SCHEMAS,
@@ -383,11 +385,12 @@ export async function orchestrateChatStream({
   apiKey?: string;
   fetchImpl?: typeof fetch;
 }): Promise<ReadableStream<Uint8Array>> {
+  const isMilan = payload.persona === 'milan';
   const latestQuery = payload.messages[payload.messages.length - 1].content;
   const userTurnCount = payload.messages.filter((m) => m.role === 'user').length;
   const route = classifyQueryTier({
     query: latestQuery,
-    astrologyContext: payload.astrologyContext as AstrologyContext | null,
+    astrologyContext: isMilan ? null : (payload.astrologyContext as AstrologyContext | null),
     conversationTurns: userTurnCount,
   });
 
@@ -400,12 +403,19 @@ export async function orchestrateChatStream({
     fetchImpl,
   });
 
-  const dynamicContext = buildDynamicTurnContext({
-    language: payload.language,
-    astrologyContext: payload.astrologyContext,
-    ragHits,
-    userIntentHint: `${route.tier} (${route.reason})`,
-  });
+  const systemPrompt = isMilan ? MILAN_SYSTEM_PROMPT_PREFIX : STATIC_SYSTEM_PROMPT_PREFIX;
+  const dynamicContext = isMilan
+    ? buildMilanDynamicContext({
+        language: payload.language,
+        coupleContext: payload.coupleContext,
+        ragHits,
+      })
+    : buildDynamicTurnContext({
+        language: payload.language,
+        astrologyContext: payload.astrologyContext,
+        ragHits,
+        userIntentHint: `${route.tier} (${route.reason})`,
+      });
 
   const metaPayload: ChatStreamEvents['meta'] = {
     model: route.model,
@@ -434,19 +444,76 @@ export async function orchestrateChatStream({
         emit('meta', metaPayload);
 
         if (!apiKey) {
-          const offline = await executeDeterministicOfflinePipeline({
-            payload,
-            route,
-            ragHits,
-          });
-          for (const t of offline.tools) {
+          let offlineText = '';
+          let offlineTools: Array<{ name: string; summary: string }> = [];
+          let offlineCards: ChatNameCard[] = [];
+
+          if (isMilan) {
+            const cc = payload.coupleContext;
+            if (!cc) {
+              offlineText = [
+                `**Milan · Vedic Relationship Astrologer & Numerologist** _(deterministic local tool mode)_`,
+                ``,
+                `Namaste! I am Milan. Do you want to know what the stars and numbers reveal about your relationship's future and your chances of getting married?`,
+                ``,
+                `Please click **Check Compatibility** above to share locally in your browser:`,
+                `1. Both partners' **Full Names**`,
+                `2. Both partners' **Dates of Birth** (kept strictly on your device — never sent to our server)`,
+                `3. How long you have been together (**relationship duration**)`,
+              ].join('\n');
+            } else {
+              const a = cc.partnerA;
+              const b = cc.partnerB;
+              offlineText = [
+                `**Milan · Relationship & Marriage Outlook** _(deterministic local tool mode)_`,
+                ``,
+                `**1. Numerology & Name Harmony (Ank Shastra)**`,
+                `• **${a.label}**: Moolank **${a.moolank}** · Bhagyank **${a.bhagyank}** · Chaldean Namank **${a.namank}**${a.namankIsMaster ? ' (Master Number)' : ''} (compound ${a.namankCompound})`,
+                `• **${b.label}**: Moolank **${b.moolank}** · Bhagyank **${b.bhagyank}** · Chaldean Namank **${b.namank}**${b.namankIsMaster ? ' (Master Number)' : ''} (compound ${b.namankCompound})`,
+                `• Traditional alignment — Moolank: *${cc.moolankRelation}*, Bhagyank: *${cc.bhagyankRelation}*, Namank: *${cc.namankRelation}*`,
+                ...(a.rashi || b.rashi
+                  ? [`• Optional Vedic signs — ${a.label}: ${a.rashi || '—'} ${a.nakshatra ? `(${a.nakshatra})` : ''} · ${b.label}: ${b.rashi || '—'} ${b.nakshatra ? `(${b.nakshatra})` : ''}`]
+                  : []),
+                ``,
+                `**2. Relationship Dynamics (${cc.durationLabel})**`,
+                `• Your bond duration (*${cc.durationLabel}*) gives helpful context for emotional readiness and communication rhythm.`,
+                `• Honest patience around differing instincts helps turn numerical growth areas into lasting mutual respect.`,
+                ``,
+                `**3. Marriage Outlook (Traditional Compatibility Index)**`,
+                `• **${cc.compatibilityTierLabel || `${cc.compatibilityScorePercent}%`}** *(cultural pattern guide, not a guaranteed outcome)*`,
+                `• ${cc.currentYear} Personal Year cycles — ${a.label}: **Year ${a.personalYear}** · ${b.label}: **Year ${b.personalYear}** (Years 2, 3, 6 & 8 are traditionally supportive for commitment conversations).`,
+                ``,
+                `**4. Milan's Blessing & Practical Guidance**`,
+                `• Align calmly on family expectations, life goals, and shared timelines before big steps.`,
+                `• Astrology and numerology highlight patterns—love, respect, and steady effort shape the final outcome.`,
+                `• Ask anytime about timing themes, balancing differences, or switch to **Mrs. Sarla** to explore future baby names!`,
+              ].join('\n');
+              offlineTools = [
+                {
+                  name: 'milan_ank_shastra',
+                  summary: `${cc.compatibilityScorePercent}% traditional index (${cc.compatibilityTier})`,
+                },
+              ];
+            }
+          } else {
+            const offline = await executeDeterministicOfflinePipeline({
+              payload,
+              route,
+              ragHits,
+            });
+            offlineText = offline.text;
+            offlineTools = offline.tools;
+            offlineCards = offline.cards;
+          }
+
+          for (const t of offlineTools) {
             emit('tool', t);
           }
-          if (offline.cards.length > 0) {
-            emit('cards', { cards: offline.cards });
+          if (offlineCards.length > 0) {
+            emit('cards', { cards: offlineCards });
           }
           // Stream in crisp word chunks for consistent SSE client handling
-          const chunks = offline.text.match(/.{1,36}(\s|$)|\S+/g) || [offline.text];
+          const chunks = offlineText.match(/.{1,36}(\s|$)|\S+/g) || [offlineText];
           for (const piece of chunks) {
             emit('token', { delta: piece });
           }
@@ -459,9 +526,9 @@ export async function orchestrateChatStream({
           return;
         }
 
-        // Build OpenAI message stack with unchanging `STATIC_SYSTEM_PROMPT_PREFIX` first
+        // Build OpenAI message stack with unchanging static system prefix first
         const messagesForApi: Array<Record<string, unknown>> = [
-          { role: 'system', content: STATIC_SYSTEM_PROMPT_PREFIX },
+          { role: 'system', content: systemPrompt },
           { role: 'developer', content: dynamicContext },
           ...payload.messages.map((m: SanitizedChatMessage) => ({
             role: m.role,
