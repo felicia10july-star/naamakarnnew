@@ -366,9 +366,9 @@ export function formatMilanOfflineReading(result: CoupleDisplayResult): string {
     `• **${context.compatibilityTierLabel}** *(cultural pattern guide, not a guaranteed outcome)*`,
     `• ${timingNote}`,
     ``,
-    `**4. Milan's Blessing & Practical Guidance**`,
+    `**4. Milan's Guidance & Blessings**`,
     `• Schedule a calm conversation covering family expectations, finances, and living timelines.`,
     `• Honor each other's different emotional tempo—steady respect builds lifelong trust far beyond any number.`,
-    `• Feel free to ask about favorable timing themes, communication habits, or blending your names for a future baby!`,
+    `• Ask anytime about favorable timing themes, communication habits, or aligning family expectations toward marriage.`,
   ].join('\n');
 }

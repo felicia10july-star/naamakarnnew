@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "../globals.css";
 import { AppProvider } from "@/context/AppContext";
-import AstroChatDrawer from "@/components/chat/AstroChatDrawer";
+import ChatWidgetRouter from "@/components/chat/ChatWidgetRouter";
 import { INDEXABLE_LOCALES_HOME } from "@/lib/seo/locales";
 
 const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
@@ -121,7 +121,7 @@ export default async function RootLayout({
       <body className="font-outfit antialiased">
         <AppProvider>
           {children}
-          <AstroChatDrawer />
+          <ChatWidgetRouter />
         </AppProvider>
       </body>
     </html>

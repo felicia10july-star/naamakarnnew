@@ -454,7 +454,7 @@ export async function orchestrateChatStream({
               offlineText = [
                 `**Milan · Vedic Relationship Astrologer & Numerologist** _(deterministic local tool mode)_`,
                 ``,
-                `Namaste! I am Milan. Do you want to know what the stars and numbers reveal about your relationship's future and your chances of getting married?`,
+                `Namaste! Welcome to Milan. Do you want to know what the stars and numbers reveal about your relationship's future and your chances of getting married?`,
                 ``,
                 `Please click **Check Compatibility** above to share locally in your browser:`,
                 `1. Both partners' **Full Names**`,
@@ -483,10 +483,10 @@ export async function orchestrateChatStream({
                 `• **${cc.compatibilityTierLabel || `${cc.compatibilityScorePercent}%`}** *(cultural pattern guide, not a guaranteed outcome)*`,
                 `• ${cc.currentYear} Personal Year cycles — ${a.label}: **Year ${a.personalYear}** · ${b.label}: **Year ${b.personalYear}** (Years 2, 3, 6 & 8 are traditionally supportive for commitment conversations).`,
                 ``,
-                `**4. Milan's Blessing & Practical Guidance**`,
+                `**4. Milan's Guidance & Blessings**`,
                 `• Align calmly on family expectations, life goals, and shared timelines before big steps.`,
-                `• Astrology and numerology highlight patterns—love, respect, and steady effort shape the final outcome.`,
-                `• Ask anytime about timing themes, balancing differences, or switch to **Mrs. Sarla** to explore future baby names!`,
+                `• Astrology and numerology highlight patterns—love, respect, and steady effort shape the ultimate future.`,
+                `• Ask anytime about favorable timing themes, family alignment, or balancing differences toward marriage.`,
               ].join('\n');
               offlineTools = [
                 {
