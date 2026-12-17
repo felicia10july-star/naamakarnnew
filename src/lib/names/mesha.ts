@@ -8,7 +8,7 @@ export const MESHA_NAMES: NameRecord[] = [
     "gender": "Boy",
     "meaning": "Peaceful, serene wisdom",
     "rashi": "mesha",
-    "nakshatra": "Ashwini",
+    "nakshatra": "Krittika",
     "pada": 1,
     "syllable_root": "A",
     "chaldean_destiny": 2,
