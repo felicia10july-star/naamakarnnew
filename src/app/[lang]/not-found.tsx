@@ -13,10 +13,10 @@ export default function NotFound() {
           The page you are looking for has wandered off like a leaf in the wind. Let us guide you back to the path.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Link href="/" className="bg-gradient-to-br from-[#ff9933] to-[#ff5e00] text-white font-extrabold px-8 py-3 rounded-full no-underline hover:shadow-lg transition-all">
+          <Link href="/en" className="bg-gradient-to-br from-[#ff9933] to-[#ff5e00] text-white font-extrabold px-8 py-3 rounded-full no-underline hover:shadow-lg transition-all">
             🏠 Go Home
           </Link>
-          <Link href="/rashi" className="border-2 border-[#ff9933] text-[#cc5200] font-extrabold px-8 py-3 rounded-full no-underline hover:bg-orange-50 transition-all">
+          <Link href="/en/rashi" className="border-2 border-[#ff9933] text-[#cc5200] font-extrabold px-8 py-3 rounded-full no-underline hover:bg-orange-50 transition-all">
             🔭 Browse by Rashi
           </Link>
         </div>

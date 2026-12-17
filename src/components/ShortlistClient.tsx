@@ -3,6 +3,7 @@
 import { useAppContext } from '@/context/AppContext';
 import Navbar from '@/components/Navbar';
 import Link from 'next/link';
+import { resolveIndexableNavHref } from '@/lib/seo/locales';
 
 function calcNumerology(name: string) {
   const CHALDEAN: Record<string, number> = {
@@ -40,7 +41,8 @@ const DESTINY_MEANINGS: Record<number, string> = {
 };
 
 export default function ShortlistClient() {
-  const { shortlist, removeFromShortlist } = useAppContext();
+  const { language, shortlist, removeFromShortlist } = useAppContext();
+  const homeHref = resolveIndexableNavHref('/', language);
 
   if (shortlist.length === 0) {
     return (
@@ -54,7 +56,7 @@ export default function ShortlistClient() {
               Generate names on the homepage and save your favourites here.
             </p>
             <Link
-              href="/"
+              href={homeHref}
               className="inline-block bg-gradient-to-br from-[#ff9933] to-[#ff5e00] text-white font-extrabold px-8 py-3 rounded-full hover:shadow-lg transition-all no-underline"
             >
               ✨ Generate Names
@@ -77,7 +79,7 @@ export default function ShortlistClient() {
             <p className="text-[#5a2200] mt-1">{shortlist.length} name{shortlist.length !== 1 ? 's' : ''} saved</p>
           </div>
           <Link
-            href="/"
+            href={homeHref}
             className="text-sm font-bold text-[#ff9933] border border-orange-200 rounded-full px-4 py-2 hover:border-orange-400 transition-all no-underline"
           >
             + Add More

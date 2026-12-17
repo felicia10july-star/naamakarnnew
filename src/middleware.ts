@@ -6,6 +6,16 @@ const defaultLocale = 'en';
 
 // Known legacy blog & static HTML redirects to preserve SEO juice
 const LEGACY_REDIRECTS: Record<string, string> = {
+  '/index.html': '/en',
+  '/blog.html': '/en/blog',
+  '/about.html': '/en/about',
+  '/contact.html': '/en/contact',
+  '/privacy.html': '/en/privacy',
+  '/terms.html': '/en/terms',
+  '/rashi.html': '/en/rashi',
+  '/nakshatra.html': '/en/nakshatra',
+  '/kundli.html': '/en/kundli',
+  '/names.html': '/en/names',
   '/blog-regional-naming-conventions.html': '/en/blog/south-indian-naming-traditions',
   '/blog-regional-naming-conventions': '/en/blog/south-indian-naming-traditions',
   '/regional-naming-conventions.html': '/en/blog/south-indian-naming-traditions',
@@ -29,29 +39,6 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   '/meaning-of-sanskrit-roots.html': '/en/blog/meaning-of-sanskrit-roots',
   '/rashi-by-name-and-rashifal-guide.html': '/en/blog/rashi-by-name-and-rashifal-guide',
 };
-
-function getLocale(request: NextRequest): string {
-  // Check cookie first
-  if (request.cookies.has('NEXT_LOCALE')) {
-    const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
-    if (cookieLocale && locales.includes(cookieLocale)) {
-      return cookieLocale;
-    }
-  }
-
-  // Then check accept-language header
-  const acceptLang = request.headers.get('accept-language');
-  if (acceptLang) {
-    const preferredLocales = acceptLang.split(',').map(lang => lang.split(';')[0].trim().substring(0, 2));
-    for (const locale of preferredLocales) {
-      if (locales.includes(locale)) {
-        return locale;
-      }
-    }
-  }
-
-  return defaultLocale;
-}
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -105,6 +92,24 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, 301);
   }
 
+  // Generic legacy .html cleanup for core & localized blog pages (single-hop 301)
+  const localizedHtmlMatch = pathname.match(
+    /^\/(?:en|hi|ta|te|kn|ml|bn|gu|pa|mr)\/(blog|about|contact|privacy|terms|rashi|nakshatra|kundli|names)\.html$/
+  );
+  if (localizedHtmlMatch) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = `/en/${localizedHtmlMatch[1]}`;
+    return NextResponse.redirect(redirectUrl, 301);
+  }
+  const localizedBlogPostHtmlMatch = pathname.match(
+    /^\/(?:en|hi|ta|te|kn|ml|bn|gu|pa|mr)\/blog\/([^/]+)\.html$/
+  );
+  if (localizedBlogPostHtmlMatch) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = `/en/blog/${localizedBlogPostHtmlMatch[1]}`;
+    return NextResponse.redirect(redirectUrl, 301);
+  }
+
   // 5. Handle /birth-chart-name-letters legacy alias -> /name-starting-letter-by-dob-time (301)
   const birthChartMatch = pathname.match(/^(\/(?:en|hi|ta|te|kn|ml|bn|gu|pa|mr))?\/birth-chart-name-letters\/?$/);
   if (birthChartMatch) {
@@ -140,10 +145,11 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 8. Redirect non-localized paths to locale-prefixed path (301 Permanent Redirect)
-  const locale = getLocale(request);
+  // 8. Redirect non-localized paths to canonical English (or Hindi if explicitly cookie-preferred) via 301
+  const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
+  const targetLocale = cookieLocale === 'hi' ? 'hi' : defaultLocale;
   const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname = `/${locale}${pathname}`;
+  redirectUrl.pathname = `/${targetLocale}${pathname}`;
   if (redirectUrl.pathname.length > 1 && redirectUrl.pathname.endsWith('/')) {
     redirectUrl.pathname = redirectUrl.pathname.replace(/\/+$/, '');
   }
