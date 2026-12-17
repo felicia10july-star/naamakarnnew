@@ -504,7 +504,7 @@ export default function MilanChatWidget({
 
   if (!isInline && !isOpen) {
     return (
-      <div className="fixed bottom-4 left-4 z-40 flex flex-col items-start gap-2">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 flex flex-col items-start gap-2">
         {!bubbleDismissed && (
           <div
             role="button"
@@ -567,7 +567,7 @@ export default function MilanChatWidget({
       className={
         isInline
           ? 'w-full flex flex-col bg-white rounded-3xl border border-rose-200/80 shadow-xl overflow-hidden'
-          : 'fixed bottom-4 left-4 z-50 w-[min(95vw,460px)] max-h-[88vh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
+          : 'fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-50 w-[min(95vw,460px)] max-h-[88dvh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
       }
     >
       {/* Header — full title & role visible without ellipsis truncation */}

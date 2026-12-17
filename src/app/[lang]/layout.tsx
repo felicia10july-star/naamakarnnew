@@ -1,11 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { notFound } from "next/navigation";
 import "../globals.css";
 import { AppProvider } from "@/context/AppContext";
 import ChatWidgetRouter from "@/components/chat/ChatWidgetRouter";
 import { INDEXABLE_LOCALES_HOME } from "@/lib/seo/locales";
 
 const locales = ['en', 'hi', 'ta', 'te', 'kn', 'ml', 'bn', 'gu', 'pa', 'mr'];
+
+/** Active-locale-only Indic Google Font families to avoid downloading all 10 scripts upfront. */
+const LOCALE_GOOGLE_FONT: Record<string, string | null> = {
+  en: null,
+  hi: 'Noto+Sans+Devanagari:wght@400;700',
+  mr: 'Noto+Sans+Devanagari:wght@400;700',
+  bn: 'Noto+Sans+Bengali:wght@400;700',
+  ta: 'Noto+Sans+Tamil:wght@400;700',
+  te: 'Noto+Sans+Telugu:wght@400;700',
+  gu: 'Noto+Sans+Gujarati:wght@400;700',
+  kn: 'Noto+Sans+Kannada:wght@400;700',
+  ml: 'Noto+Sans+Malayalam:wght@400;700',
+  pa: 'Noto+Sans+Gurmukhi:wght@400;700',
+};
 
 const LOCALIZED_LAYOUT_SEO: Record<string, { title: string; desc: string }> = {
   en: {
@@ -50,7 +65,12 @@ const LOCALIZED_LAYOUT_SEO: Record<string, { title: string; desc: string }> = {
   },
 };
 
-import { notFound } from "next/navigation";
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#9e3c00',
+};
 
 export const dynamicParams = true;
 
@@ -99,15 +119,20 @@ export default async function RootLayout({
     notFound();
   }
 
+  const fontFamilies = [
+    'family=Outfit:wght@400;700;800',
+    'family=Noto+Sans:wght@400;700',
+  ];
+  const indicFont = LOCALE_GOOGLE_FONT[lang];
+  if (indicFont) fontFamilies.push(`family=${indicFont}`);
+  const googleFontsHref = `https://fonts.googleapis.com/css2?${fontFamilies.join('&')}&display=swap`;
+
   return (
     <html lang={lang}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Sans+Devanagari&family=Noto+Sans+Bengali&family=Noto+Sans+Telugu&family=Noto+Sans+Tamil&family=Noto+Sans+Gujarati&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Gurmukhi&family=Noto+Sans+Oriya&family=Tiro+Devanagari+Hindi&family=Outfit:wght@400;700;800&display=swap"
-          rel="stylesheet"
-        />
+        <link href={googleFontsHref} rel="stylesheet" />
         {/* Razorpay */}
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
         {/* Google AdSense */}

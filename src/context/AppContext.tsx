@@ -81,6 +81,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [selectedRashi, setSelectedRashi] = useState<RashiKey | null>(null);
   const [generatedNames, setGeneratedNames] = useState<NameEntry[]>([]);
   const [shortlist, setShortlist] = useState<NameEntry[]>([]);
+  const [shortlistHydrated, setShortlistHydrated] = useState(false);
   const [premiumUnlocked, setPremiumUnlocked] = useState(false);
   const [astrologyContext, setAstrologyContextState] = useState<AstrologyContext | null>(null);
   const [chatConsentAccepted, setChatConsentAcceptedState] = useState(false);
@@ -88,6 +89,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
+      const savedShortlist = window.localStorage.getItem('naamakaran_shortlist_v1');
+      if (savedShortlist) {
+        const parsed = JSON.parse(savedShortlist);
+        if (Array.isArray(parsed)) setShortlist(parsed as NameEntry[]);
+      }
       const savedCtx = window.sessionStorage.getItem('naamakaran_astro_context');
       if (savedCtx) {
         setAstrologyContextState(JSON.parse(savedCtx) as AstrologyContext);
@@ -97,8 +103,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
     } catch {
       // Ignore storage access errors in private browsing modes
+    } finally {
+      setShortlistHydrated(true);
     }
   }, []);
+
+  React.useEffect(() => {
+    if (!shortlistHydrated || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem('naamakaran_shortlist_v1', JSON.stringify(shortlist));
+    } catch {
+      // Ignore quota or storage restriction errors
+    }
+  }, [shortlist, shortlistHydrated]);
 
   const setAstrologyContext = (ctx: AstrologyContext | null) => {
     setAstrologyContextState(ctx);

@@ -419,7 +419,7 @@ export default function AstroChatDrawer() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-4 right-4 z-40 flex items-end gap-2.5">
+      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-end gap-2.5">
         {!bubbleDismissed && (
           <div
             role="button"
@@ -477,7 +477,7 @@ export default function AstroChatDrawer() {
     <div
       role="dialog"
       aria-label={labels.assistantTitle}
-      className="fixed bottom-4 right-4 z-50 w-[min(94vw,420px)] max-h-[86vh] flex flex-col bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden"
+      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 w-[min(94vw,420px)] max-h-[86dvh] flex flex-col bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden"
     >
       {/* Header */}
       <div className="bg-gradient-to-r from-[#8b2f00] to-[#b54800] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">

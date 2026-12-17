@@ -19,7 +19,7 @@
 
 html,
 body {
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
   font-family: 'Outfit', 'Noto Sans Devanagari', 'Noto Sans Bengali', 'Noto Sans Telugu',
     'Noto Sans Tamil', 'Noto Sans Gujarati', 'Noto Sans Kannada', 'Noto Sans Malayalam',
@@ -28,7 +28,49 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background: var(--bg-gradient);
   color: var(--text-main);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Script-aware vertical rhythm so tall Indic glyphs/diacritics never clip */
+:lang(hi),
+:lang(mr),
+:lang(ta),
+:lang(te),
+:lang(kn),
+:lang(ml),
+:lang(bn),
+:lang(gu),
+:lang(pa) {
+  line-height: 1.65;
+}
+
+:lang(ta) h1, :lang(ta) h2, :lang(ta) h3,
+:lang(ml) h1, :lang(ml) h2, :lang(ml) h3,
+:lang(te) h1, :lang(te) h2, :lang(te) h3,
+:lang(kn) h1, :lang(kn) h2, :lang(kn) h3 {
+  line-height: 1.4;
+}
+
+/* Hide scrollbars on compact horizontal nav rows without breaking scroll */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Safe-area utility for mobile bottom bars & gesture areas */
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Prevent iOS Safari auto-zoom on form controls */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  button,
+  [role="button"] {
+    min-height: 44px;
+  }
 }
 
 /* ==========================================
@@ -36,9 +78,10 @@ body {
    ========================================== */
 .physics-container {
   width: 100%;
-  height: 80vh;
+  height: min(80dvh, 720px);
   position: relative;
   overflow: hidden;
+  touch-action: pan-y;
   background: linear-gradient(180deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
   border-radius: 16px;
 }
@@ -424,7 +467,7 @@ body {
 .premium-dashboard {
   padding: 40px;
   background: linear-gradient(180deg, #f8f9fa, #ffffff);
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .astro-table {
@@ -593,7 +636,7 @@ body {
 
 /* Responsive */
 @media (max-width: 600px) {
-  .physics-container { height: 60vh; }
+  .physics-container { height: min(60dvh, 520px); }
   .physics-controls { bottom: 10px; }
   .premium-teaser { width: auto; left: 10px; right: 10px; bottom: 60px; }
   .gradient-text { font-size: 22px; }
@@ -649,9 +692,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .card,
+  .name-card,
+  .pulse-animation,
+  .glow-effect,
+  .scale-in,
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
   .sarla-avatar-breathe,
   .sarla-avatar-speak,
   .sarla-bubble-in {
     animation: none !important;
+    transition: none !important;
   }
 }

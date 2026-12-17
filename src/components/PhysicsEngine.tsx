@@ -534,7 +534,7 @@ export default function PhysicsEngine() {
                           <span role="img" aria-label={item.rashi}>{RASHIS.find(r => r.key === item.rashi)?.emoji}</span> {item.rashi}
                         </span>
                         {item.gender && (
-                          <span className="text-[10px] text-gray-400 font-medium">{item.gender}</span>
+                          <span className="text-[10px] text-gray-600 font-medium">{item.gender}</span>
                         )}
                       </div>
                     </div>
@@ -570,7 +570,7 @@ export default function PhysicsEngine() {
 
                     {/* Pronunciation */}
                     {item.pronunciation && (
-                      <p className="text-xs text-gray-400 mb-3 italic">
+                      <p className="text-xs text-gray-600 mb-3 italic">
                         🔊 {t.pronunciation}: {item.pronunciation}
                       </p>
                     )}

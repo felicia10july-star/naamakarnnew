@@ -12,18 +12,22 @@ import {
 } from './nakshatraCalculator';
 
 import en from './locales/en.json';
-import hi from './locales/hi.json';
-import bn from './locales/bn.json';
-import ta from './locales/ta.json';
-import te from './locales/te.json';
-import mr from './locales/mr.json';
-import gu from './locales/gu.json';
-import kn from './locales/kn.json';
-import ml from './locales/ml.json';
-import pa from './locales/pa.json';
 
 type LocaleDict = typeof en;
-const LOCALES: Record<string, LocaleDict> = { en, hi, bn, ta, te, mr, gu, kn, ml, pa };
+const LOCALE_LOADERS: Record<string, () => Promise<LocaleDict>> = {
+  en: () => Promise.resolve(en),
+  hi: () => import('./locales/hi.json').then((m) => m.default as LocaleDict),
+  bn: () => import('./locales/bn.json').then((m) => m.default as LocaleDict),
+  ta: () => import('./locales/ta.json').then((m) => m.default as LocaleDict),
+  te: () => import('./locales/te.json').then((m) => m.default as LocaleDict),
+  mr: () => import('./locales/mr.json').then((m) => m.default as LocaleDict),
+  gu: () => import('./locales/gu.json').then((m) => m.default as LocaleDict),
+  kn: () => import('./locales/kn.json').then((m) => m.default as LocaleDict),
+  ml: () => import('./locales/ml.json').then((m) => m.default as LocaleDict),
+  pa: () => import('./locales/pa.json').then((m) => m.default as LocaleDict),
+};
+
+const LOADED_LOCALES: Record<string, LocaleDict> = { en };
 
 const LANG_CONFIG = [
   { code: 'en', label: 'English', flag: '🇬🇧' },
@@ -44,16 +48,50 @@ const QUICK_CITIES = [
   'Lucknow', 'Dubai', 'London', 'New York'
 ];
 
-export default function BirthDetailsNameFinder({ initialLocale }: { initialLocale?: string }) {
+export default function BirthDetailsNameFinder({
+  initialLocale,
+  initialDict,
+}: {
+  initialLocale?: string;
+  initialDict?: LocaleDict;
+}) {
   const { language: contextLang, addToShortlist, removeFromShortlist, isShortlisted, setAstrologyContext } = useAppContext();
 
-  // Active locale — initialized deterministically from route param so SSR renders the route's language
+  // Active locale — initialized deterministically from route param; SSR passes initialDict so first byte is localized
   const [locale, setLocale] = useState<string>(() => {
-    if (initialLocale && LOCALES[initialLocale]) return initialLocale;
-    return LOCALES[contextLang] ? contextLang : 'en';
+    if (initialLocale && LOCALE_LOADERS[initialLocale]) return initialLocale;
+    return LOCALE_LOADERS[contextLang] ? contextLang : 'en';
+  });
+  const [activeDict, setActiveDict] = useState<LocaleDict>(() => {
+    if (initialDict && initialLocale) {
+      LOADED_LOCALES[initialLocale] = initialDict;
+      return initialDict;
+    }
+    return LOADED_LOCALES[locale] || en;
   });
 
-  const t: LocaleDict = LOCALES[locale] || LOCALES.en;
+  useEffect(() => {
+    let cancelled = false;
+    if (LOADED_LOCALES[locale]) {
+      setActiveDict(LOADED_LOCALES[locale]);
+      return;
+    }
+    const loader = LOCALE_LOADERS[locale];
+    if (!loader) return;
+    loader()
+      .then((dict) => {
+        LOADED_LOCALES[locale] = dict;
+        if (!cancelled) setActiveDict(dict);
+      })
+      .catch(() => {
+        if (!cancelled) setActiveDict(en);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [locale]);
+
+  const t: LocaleDict = activeDict || en;
 
   const handleLocaleChange = (code: string) => {
     setLocale(code);
@@ -73,11 +111,17 @@ export default function BirthDetailsNameFinder({ initialLocale }: { initialLocal
   const [birthAmPm, setBirthAmPm] = useState<'AM' | 'PM'>('AM');
   const [isApproximate, setIsApproximate] = useState<boolean>(false);
 
-  // City Search State
+  // City Search State (debounced for snappy mobile typing)
   const [citySearch, setCitySearch] = useState<string>('New Delhi');
+  const [debouncedCitySearch, setDebouncedCitySearch] = useState<string>('New Delhi');
   const [selectedCity, setSelectedCity] = useState<(typeof cityDatabase)[0]>(cityDatabase[0]);
   const [showCityDropdown, setShowCityDropdown] = useState<boolean>(false);
   const cityInputRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedCitySearch(citySearch), 180);
+    return () => window.clearTimeout(timer);
+  }, [citySearch]);
 
   // Gender State
   const [gender, setGender] = useState<'Boy' | 'Girl' | 'Any'>('Any');
@@ -88,14 +132,14 @@ export default function BirthDetailsNameFinder({ initialLocale }: { initialLocal
   const [toastMessage, setToastMessage] = useState<string>('');
   const [selectedSyllableFilter, setSelectedSyllableFilter] = useState<string>('');
 
-  // Filtered Cities
+  // Filtered Cities (using debounced query)
   const filteredCities = useMemo(() => {
-    if (!citySearch.trim()) return cityDatabase.slice(0, 10);
-    const q = citySearch.toLowerCase();
+    if (!debouncedCitySearch.trim()) return cityDatabase.slice(0, 10);
+    const q = debouncedCitySearch.toLowerCase();
     return cityDatabase
       .filter(c => c.name.toLowerCase().includes(q) || c.state.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
       .slice(0, 15);
-  }, [citySearch]);
+  }, [debouncedCitySearch]);
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -317,7 +361,7 @@ https://naamakaran.com/${locale}/name-starting-letter-by-dob-time`;
                     <option key={h} value={String(h)}>{String(h).padStart(2, '0')}</option>
                   ))}
                 </select>
-                <span className="font-extrabold text-stone-400">:</span>
+                <span className="font-extrabold text-stone-600">:</span>
                 <select
                   value={birthMinute}
                   onChange={(e) => setBirthMinute(e.target.value)}
@@ -356,25 +400,33 @@ https://naamakaran.com/${locale}/name-starting-letter-by-dob-time`;
 
           {/* Place of Birth */}
           <div ref={cityInputRef} className="md:col-span-4 bg-white/95 rounded-2xl p-4 border border-orange-200 shadow-sm hover:border-orange-400 transition-all relative">
-            <label htmlFor="pob-input" className="block text-xs font-bold text-[#9e3c00] uppercase tracking-wider mb-1.5 flex items-center gap-1">
-              <span>📍</span> {t.labelPob}
+            <label htmlFor="pob-input" className="block text-xs font-bold text-[#9e3c00] uppercase tracking-wider mb-1.5 flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1"><span>📍</span> {t.labelPob}</span>
+              <span className="text-[10px] font-semibold normal-case tracking-normal text-[#5a2200] bg-orange-50 border border-orange-200 px-1.5 py-0.5 rounded-full">
+                UTC{selectedCity.tz >= 0 ? '+' : ''}{selectedCity.tz}
+                {selectedCity.tz === 5.5 ? ' (IST)' : ''}
+              </span>
             </label>
             <input
               id="pob-input"
               type="text"
               value={citySearch}
-              onFocus={() => setShowCityDropdown(true)}
+              onFocus={(e) => {
+                setShowCityDropdown(true);
+                e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' });
+              }}
               onChange={(e) => {
                 setCitySearch(e.target.value);
                 setShowCityDropdown(true);
               }}
               placeholder={t.placeholderPob}
-              className="w-full text-sm font-extrabold text-[#3d0c02] bg-transparent outline-none py-1 border-b-2 border-orange-100 focus:border-orange-500 transition-colors"
+              autoComplete="off"
+              className="w-full text-base font-extrabold text-[#3d0c02] bg-transparent outline-none py-1 border-b-2 border-orange-100 focus:border-orange-500 transition-colors"
             />
 
             {/* City Autocomplete Dropdown */}
             {showCityDropdown && (
-              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border-2 border-orange-200 shadow-2xl z-50 max-h-60 overflow-y-auto p-1.5">
+              <div className="absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border-2 border-orange-200 shadow-2xl z-50 max-h-56 overflow-y-auto p-1.5">
                 {filteredCities.map((city, idx) => (
                   <button
                     key={`${city.name}-${idx}`}
@@ -382,12 +434,13 @@ https://naamakaran.com/${locale}/name-starting-letter-by-dob-time`;
                     onClick={() => {
                       setSelectedCity(city);
                       setCitySearch(city.name);
+                      setDebouncedCitySearch(city.name);
                       setShowCityDropdown(false);
                     }}
-                    className="w-full text-left px-3 py-2 rounded-xl text-xs font-bold text-[#3d0c02] hover:bg-orange-50 flex items-center justify-between border-none bg-transparent cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] text-left px-3 py-2 rounded-xl text-xs font-bold text-[#3d0c02] hover:bg-orange-50 flex items-center justify-between gap-2 border-none bg-transparent cursor-pointer transition-colors"
                   >
                     <span>{city.name}</span>
-                    <span className="text-[10px] text-stone-400">{city.state}, {city.country}</span>
+                    <span className="text-[11px] text-stone-600">{city.state}, {city.country}</span>
                   </button>
                 ))}
               </div>

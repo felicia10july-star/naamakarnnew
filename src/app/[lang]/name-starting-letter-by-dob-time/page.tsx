@@ -137,6 +137,10 @@ export default async function NameStartingLetterByDobPage({ params }: PageProps)
     ],
   };
 
+  const allowedLangs = new Set(['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa']);
+  const safeLang = allowedLangs.has(lang) ? lang : 'en';
+  const initialDict = (await import(`@/tools/birth-chart-name-letters/locales/${safeLang}.json`)).default;
+
   return (
     <>
       <script
@@ -150,8 +154,8 @@ export default async function NameStartingLetterByDobPage({ params }: PageProps)
 
       <Navbar />
 
-      <main className="w-full bg-[#fffaf5] min-h-screen pb-16">
-        <BirthDetailsNameFinder initialLocale={lang} />
+      <main className="w-full bg-[#fffaf5] min-h-[100dvh] pb-16">
+        <BirthDetailsNameFinder initialLocale={safeLang} initialDict={initialDict} />
       </main>
     </>
   );
