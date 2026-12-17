@@ -2,7 +2,9 @@ import { notFound } from 'next/navigation';
 import { NAMES_DB, getNativeScript, getReviewedNameTranslation } from '@/lib/names-db';
 import { RASHI_DATA, NAKSHATRA_DATA, RashiKey, nakshatraToSlug, computeChaldeanBreakdown } from '@/lib/astro';
 import Navbar from '@/components/Navbar';
+import ShareButton from '@/components/ShareButton';
 import Link from 'next/link';
+import { resolvePhoneticNakshatra } from '@/lib/vedic-phonetics';
 import type { Metadata } from 'next';
 import {
   ALL_LOCALES,
@@ -294,6 +296,12 @@ export default async function NameDetailsPage({ params }: Props) {
   // Localized h1 label differentiated from Nakshatra H1s (prevents duplicate H1s like Rohini)
   const isEnglish = lang === 'en';
   const chaldeanBreakdown = computeChaldeanBreakdown(nameData.name_latin);
+  const phoneticInfo = resolvePhoneticNakshatra({
+    nameLatin: nameData.name_latin,
+    nameNative: nameData.name_native,
+    iast: nameData.iast,
+    preferredRashi: nameData.rashi,
+  });
   const nakshatraMeta = nameData.nakshatra
     ? NAKSHATRA_DATA.find((n) => n.name.toLowerCase() === nameData.nakshatra?.toLowerCase())
     : undefined;
@@ -380,7 +388,7 @@ export default async function NameDetailsPage({ params }: Props) {
                 </Link>
               </div>
             </div>
-            <div className="mt-4 md:mt-0 flex flex-wrap gap-2">
+            <div className="mt-4 md:mt-0 flex flex-wrap items-center gap-2">
               <span className="bg-orange-100 text-[#9e3c00] font-bold text-sm px-4 py-1.5 rounded-full border border-orange-200 shadow-sm">
                 {nameData.gender} Name
               </span>
@@ -388,10 +396,16 @@ export default async function NameDetailsPage({ params }: Props) {
                 href={pinShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-rose-50 text-rose-800 border border-rose-200 font-bold text-xs px-3.5 py-1.5 rounded-full hover:bg-rose-100 no-underline inline-flex items-center gap-1"
+                className="bg-rose-50 text-rose-800 border border-rose-200 font-bold text-xs px-3.5 min-h-[44px] py-1.5 rounded-full hover:bg-rose-100 no-underline inline-flex items-center gap-1"
               >
                 📌 Save / Pin Card
               </a>
+              <ShareButton
+                title={`${nameData.name_latin} Meaning & Rashi | Naamakaran`}
+                text={`${nameData.name_latin} (${nameData.name_native}) — ${nameData.meaning} | ${rashiLocale}${nameData.nakshatra ? `, ${nameData.nakshatra}` : ''}`}
+                url={`${CANONICAL_HOST}/${lang}/name/${id}`}
+                label="Share"
+              />
             </div>
           </div>
 
@@ -431,43 +445,43 @@ export default async function NameDetailsPage({ params }: Props) {
             {/* Jyotish Details */}
             <div className="card p-6 bg-white shadow-sm border border-gray-100">
               <h3 className="text-lg font-bold text-[#9e3c00] mb-4 border-b border-orange-100 pb-2">Astrological Profile</h3>
-              <ul className="space-y-3">
-                <li className="flex justify-between">
-                  <span className="text-gray-600 font-medium">Rashi (Moon Sign):</span>
-                  <Link href={`/en/rashi/${nameData.rashi}`} className="font-bold text-[#9e3c00] hover:underline">
-                    {rashiLocale} {rashi.emoji}
+              <ul className="space-y-3 list-none p-0 m-0">
+                <li className="flex justify-between gap-3">
+                  <span className="text-gray-600 font-medium">Rashi (Moon Sign): </span>
+                  <Link href={`/en/rashi/${nameData.rashi}`} className="font-bold text-[#9e3c00] hover:underline text-right">
+                    {rashiLocale}{' '}<span aria-hidden="true">{rashi.emoji}</span>
                   </Link>
                 </li>
                 {nameData.nakshatra && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">Nakshatra:</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">Nakshatra: </span>
                     <Link
                       href={`/en/nakshatra/${nakshatraToSlug(nameData.nakshatra)}`}
-                      className="font-bold text-[#9e3c00] hover:underline"
+                      className="font-bold text-[#9e3c00] hover:underline text-right"
                     >
                       {nameData.nakshatra}
                     </Link>
                   </li>
                 )}
                 {nameData.pada && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">Pada:</span>
-                    <span className="font-bold text-[#5a2200]">{nameData.pada}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">Pada: </span>
+                    <span className="font-bold text-[#5a2200] text-right">{nameData.pada}</span>
                   </li>
                 )}
                 {nameData.chaldean_destiny && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">Chaldean Numerology:</span>
-                    <span className="font-bold text-[#5a2200]">{nameData.chaldean_destiny}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">Chaldean Numerology: </span>
+                    <span className="font-bold text-[#5a2200] text-right">{nameData.chaldean_destiny}</span>
                   </li>
                 )}
-                <li className="flex justify-between">
-                  <span className="text-gray-600 font-medium">Lucky Color:</span>
-                  <span className="font-bold text-[#5a2200]">{rashi.luckyColor}</span>
+                <li className="flex justify-between gap-3">
+                  <span className="text-gray-600 font-medium">Lucky Color: </span>
+                  <span className="font-bold text-[#5a2200] text-right">{rashi.luckyColor}</span>
                 </li>
-                <li className="flex justify-between">
-                  <span className="text-gray-600 font-medium">Lucky Day:</span>
-                  <span className="font-bold text-[#5a2200]">{rashi.luckyDay}</span>
+                <li className="flex justify-between gap-3">
+                  <span className="text-gray-600 font-medium">Lucky Day: </span>
+                  <span className="font-bold text-[#5a2200] text-right">{rashi.luckyDay}</span>
                 </li>
               </ul>
             </div>
@@ -475,29 +489,29 @@ export default async function NameDetailsPage({ params }: Props) {
             {/* Cultural Context */}
             <div className="card p-6 bg-white shadow-sm border border-gray-100">
               <h3 className="text-lg font-bold text-[#9e3c00] mb-4 border-b border-orange-100 pb-2">Cultural Context</h3>
-              <ul className="space-y-3">
+              <ul className="space-y-3 list-none p-0 m-0">
                 {nameData.classification && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">Style:</span>
-                    <span className="font-bold text-[#5a2200]">{nameData.classification}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">Style: </span>
+                    <span className="font-bold text-[#5a2200] text-right">{nameData.classification}</span>
                   </li>
                 )}
                 {nameData.modern_appeal && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">Modern Appeal:</span>
-                    <span className="font-bold text-[#5a2200]">{nameData.modern_appeal}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">Modern Appeal: </span>
+                    <span className="font-bold text-[#5a2200] text-right">{nameData.modern_appeal}</span>
                   </li>
                 )}
                 {nameData.global_compatibility && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">NRI Friendly:</span>
-                    <span className="font-bold text-[#5a2200]">{nameData.global_compatibility}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">NRI Friendly: </span>
+                    <span className="font-bold text-[#5a2200] text-right">{nameData.global_compatibility}</span>
                   </li>
                 )}
                 {nameData.iast && (
-                  <li className="flex justify-between">
-                    <span className="text-gray-600 font-medium">IAST:</span>
-                    <span className="font-bold text-[#5a2200] italic">{nameData.iast}</span>
+                  <li className="flex justify-between gap-3">
+                    <span className="text-gray-600 font-medium">IAST: </span>
+                    <span className="font-bold text-[#5a2200] italic text-right">{nameData.iast}</span>
                   </li>
                 )}
               </ul>
@@ -560,6 +574,11 @@ export default async function NameDetailsPage({ params }: Props) {
                 <p className="text-xs text-gray-600">
                   Catalog statistics: {sameLetterCount} names starting with &apos;{firstLetter}&apos; and {sameRashiCount} entries classified under {rashi.sanskrit} Rashi.
                 </p>
+                {phoneticInfo?.approximate && phoneticInfo.note && (
+                  <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5 mt-2 leading-relaxed">
+                    Phonetic note: {phoneticInfo.note}
+                  </p>
+                )}
               </div>
             )}
           </div>
@@ -569,14 +588,17 @@ export default async function NameDetailsPage({ params }: Props) {
               <h2 className="text-lg font-bold text-[#9e3c00] mb-3">
                 {nameData.name_latin} Across Indian Scripts
               </h2>
-              <div className="flex flex-wrap gap-2">
-                {scriptSpellings.map((sp) => (
-                  <span key={sp.code} className="bg-orange-50 border border-orange-100 rounded-lg px-3 py-1.5 text-sm text-[#4a2600]">
-                    <span className="text-[10px] font-bold text-gray-600 mr-1.5">{sp.code}:</span>
-                    <strong>{sp.text}</strong>
-                  </span>
+              <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+                {scriptSpellings.map((sp, idx) => (
+                  <li key={sp.code} className="inline-flex items-center">
+                    <span className="bg-orange-50 border border-orange-100 rounded-lg px-3 py-1.5 text-sm text-[#4a2600]">
+                      <span className="text-[10px] font-bold text-gray-600 mr-1.5">{sp.code}:{' '}</span>
+                      <strong>{sp.text}</strong>
+                    </span>
+                    {idx < scriptSpellings.length - 1 && <span className="sr-only">, </span>}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 

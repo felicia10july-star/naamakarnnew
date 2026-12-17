@@ -270,12 +270,12 @@ export default async function RashiSlugPage({ params }: { params: Promise<{ lang
           <p className="text-sm text-[#3d0c02] max-w-3xl mx-auto bg-amber-50/70 border border-amber-200 rounded-xl px-5 py-3 mb-4 leading-relaxed text-left">
             {rashiOpeningAnswer}
           </p>
-          <div className="flex flex-wrap justify-center gap-3 mb-5">
-            <span className="bg-orange-100 text-[#9e3c00] font-bold text-sm px-3 py-1 rounded-full">Lord: {rashi.lord}</span>
-            <span className="bg-amber-100 text-[#5a2200] font-bold text-sm px-3 py-1 rounded-full">Element: {rashi.element}</span>
-            <span className="bg-yellow-100 text-[#5a2200] font-bold text-sm px-3 py-1 rounded-full">Traditional Gem: {content.luckyGem}</span>
-            <span className="bg-orange-50 text-[#9e3c00] font-bold text-sm px-3 py-1 rounded-full">Color: {content.luckyColor}</span>
-          </div>
+          <ul className="flex flex-wrap justify-center gap-3 mb-5 list-none p-0">
+            <li className="bg-orange-100 text-[#9e3c00] font-bold text-sm px-3 py-1 rounded-full">Lord: {rashi.lord}<span className="sr-only">, </span></li>
+            <li className="bg-amber-100 text-[#5a2200] font-bold text-sm px-3 py-1 rounded-full">Element: {rashi.element}<span className="sr-only">, </span></li>
+            <li className="bg-yellow-100 text-[#5a2200] font-bold text-sm px-3 py-1 rounded-full">Traditional Gem: {content.luckyGem}<span className="sr-only">, </span></li>
+            <li className="bg-orange-50 text-[#9e3c00] font-bold text-sm px-3 py-1 rounded-full">Color: {content.luckyColor}</li>
+          </ul>
           <div className="flex flex-wrap justify-center items-center gap-3 text-xs text-gray-600 mb-3">
             <span>
               By{' '}
@@ -321,20 +321,22 @@ export default async function RashiSlugPage({ params }: { params: Promise<{ lang
             </div>
 
             <h3 className="font-extrabold text-[#5a2200] mb-2 text-sm uppercase tracking-wide">Key Nakshatras</h3>
-            <div className="flex flex-wrap gap-2">
-              {content.nakshatras.map((n) => {
+            <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+              {content.nakshatras.map((n, idx) => {
                 const rawName = n.replace(/\s*\(.*\)/, '').trim();
                 return (
-                  <Link
-                    key={n}
-                    href={`/en/nakshatra/${nakshatraToSlug(rawName)}`}
-                    className="bg-orange-50 text-[#9e3c00] text-xs font-bold px-2.5 py-1 rounded-full border border-orange-100 hover:border-orange-300 hover:bg-orange-100 transition-colors no-underline"
-                  >
-                    ⭐ {n}
-                  </Link>
+                  <li key={n} className="inline-flex items-center">
+                    <Link
+                      href={`/en/nakshatra/${nakshatraToSlug(rawName)}`}
+                      className="bg-orange-50 text-[#9e3c00] text-xs font-bold px-2.5 py-1.5 rounded-full border border-orange-100 hover:border-orange-300 hover:bg-orange-100 transition-colors no-underline inline-flex items-center min-h-[36px]"
+                    >
+                      <span aria-hidden="true">⭐</span>{' '}{n}
+                    </Link>
+                    {idx < content.nakshatras.length - 1 && <span className="sr-only">, </span>}
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
           {/* Traits */}
           <div className="card p-6" style={{ animation: 'none' }}>
@@ -357,13 +359,16 @@ export default async function RashiSlugPage({ params }: { params: Promise<{ lang
           <p className="text-sm text-[#5a2200] mb-4">
             According to Vedic Jyotish tradition, names for <strong>{rashi.sanskrit} ({rashi.western})</strong> Moon sign children begin with one of these starting syllables ({boys.length} boy/unisex &amp; {girls.length} girl/unisex profiles listed below):
           </p>
-          <div className="flex flex-wrap gap-3">
-            {rashi.syllables.map((s) => (
-              <span key={s} className="bg-gradient-to-br from-[#c84300] to-[#9e3500] text-white font-extrabold text-lg px-5 py-2 rounded-full shadow-sm">
-                {s}
-              </span>
+          <ul className="flex flex-wrap gap-3 list-none p-0 m-0" aria-label={`Starting syllables for ${rashi.sanskrit} Rashi`}>
+            {rashi.syllables.map((s, idx) => (
+              <li key={s} className="inline-flex items-center">
+                <span className="bg-gradient-to-br from-[#c84300] to-[#9e3500] text-white font-extrabold text-lg px-5 py-2 rounded-full shadow-sm">
+                  {s}
+                </span>
+                {idx < rashi.syllables.length - 1 && <span className="sr-only">, </span>}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         {/* Deep Content Article */}
@@ -415,16 +420,19 @@ export default async function RashiSlugPage({ params }: { params: Promise<{ lang
           <h3 className="font-extrabold text-[#9e3c00] text-lg mb-4">
             {lang === 'hi' ? 'अन्य राशियां देखें' : 'Explore Other Rashi Names'}
           </h3>
-          <div className="flex flex-wrap gap-2">
-            {ALL_RASHIS.filter((r) => r !== slug).map((r) => {
+          <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
+            {ALL_RASHIS.filter((r) => r !== slug).map((r, idx, arr) => {
               const rd = RASHI_DATA[r];
               return (
-                <Link key={r} href={`/en/rashi/${r}`} className="flex items-center gap-1.5 bg-white border border-orange-200 rounded-full px-3 py-1.5 text-sm font-bold text-[#5a2200] hover:border-orange-400 hover:text-[#9e3c00] transition-all no-underline">
-                  <span>{rd.emoji}</span> {rd.sanskrit}
-                </Link>
+                <li key={r} className="inline-flex items-center">
+                  <Link href={`/en/rashi/${r}`} className="flex items-center gap-1.5 bg-white border border-orange-200 rounded-full px-3 py-1.5 min-h-[40px] text-sm font-bold text-[#5a2200] hover:border-orange-400 hover:text-[#9e3c00] transition-all no-underline">
+                    <span aria-hidden="true">{rd.emoji}</span>{' '}{rd.sanskrit}
+                  </Link>
+                  {idx < arr.length - 1 && <span className="sr-only">, </span>}
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </main>
     </>
