@@ -545,13 +545,13 @@ export default function MilanChatWidget({
             }}
             className={`${
               hideMobileBubble ? 'hidden sm:block' : 'block'
-            } pointer-events-auto sarla-bubble-in relative max-w-[min(255px,calc(100vw-1.5rem))] sm:max-w-[270px] rounded-2xl rounded-bl-sm bg-white border border-rose-200 hover:border-[#7b1e3a] shadow-xl px-3.5 py-2 pr-7 text-left text-[11.5px] leading-snug text-[#3d1724] cursor-pointer transition-colors`}
+            } pointer-events-auto sarla-bubble-in relative max-w-[min(220px,calc(100vw-1.5rem))] sm:max-w-[270px] rounded-2xl rounded-bl-sm bg-white border border-rose-200 hover:border-[#7b1e3a] shadow-xl px-3 py-2 pr-8 text-left text-[11.5px] leading-snug text-[#3d1724] cursor-pointer transition-colors`}
           >
             <button
               type="button"
               onClick={dismissBubble}
               aria-label="Dismiss greeting"
-              className="absolute top-1 right-1 w-5 h-5 rounded-full text-rose-500 hover:text-[#7b1e3a] hover:bg-rose-50 text-[11px] font-bold flex items-center justify-center border-none bg-transparent cursor-pointer"
+              className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full text-rose-500 hover:text-[#7b1e3a] hover:bg-rose-50 text-xs font-bold flex items-center justify-center border-none bg-transparent cursor-pointer"
             >
               ×
             </button>
@@ -563,7 +563,7 @@ export default function MilanChatWidget({
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Milan — Relationship & Marriage Compatibility"
-          className="pointer-events-auto relative min-h-[48px] sm:min-h-[54px] max-w-[calc(50vw-1rem)] sm:max-w-[270px] pl-1.5 pr-3 sm:pr-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#6d1933] to-[#2e4668] hover:from-[#571228] hover:to-[#22354f] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2 cursor-pointer transition-all"
+          className="pointer-events-auto relative min-h-[48px] sm:min-h-[54px] max-w-[calc(50vw-1.125rem)] sm:max-w-[270px] pl-1 pr-2.5 sm:pl-1.5 sm:pr-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#6d1933] to-[#2e4668] hover:from-[#571228] hover:to-[#22354f] text-white font-extrabold text-[11.5px] sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-1.5 sm:gap-2 cursor-pointer transition-all"
         >
           <span className="relative shrink-0">
             <MilanAvatar sizeClass="w-9 h-9 sm:w-11 sm:h-11" speaking={false} />

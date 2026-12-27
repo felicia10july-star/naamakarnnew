@@ -144,7 +144,7 @@ export default function SeoContentServer({ lang }: Props) {
         </div>
 
         {/* Full Footer Nav — server-rendered, links ONLY indexable canonical routes */}
-        <footer className="mt-10 pt-8 border-t border-gray-200">
+        <footer className="mt-10 pt-8 pb-24 sm:pb-10 border-t border-gray-200">
           <h2 className="text-sm font-extrabold uppercase tracking-wider text-[#9e3c00] mb-6">
             {isHi ? 'साइट निर्देशिका और स्रोत' : 'Site Directory & Naming Guides'}
           </h2>
