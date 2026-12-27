@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import AstroChatDrawer from './AstroChatDrawer';
 import MilanChatWidget from './MilanChatWidget';
 
-const MILAN_PAGE_PATTERN = /\/milan(\/|$)/i;
+const MILAN_PAGE_PATTERN = /\/(milan|shilpa-aunty)(\/|$)/i;
 const COUPLE_ROUTE_PATTERN =
   /\/(combine-parents-names|couple-name-generator|parents-name-combiner|baby-name-combiner|name-blender)(\/|$)/i;
 

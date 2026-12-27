@@ -11,6 +11,7 @@
     "test:seo": "node scripts/verify-seo-build.mjs && node scripts/crawl-orphan-check.mjs && node scripts/validate-schemas.mjs",
     "test:content": "node scripts/test-content.mjs",
     "test:phonetics": "node --test scripts/test-phonetics.mjs",
+    "test:shilpa": "node --test scripts/test-shilpa.mjs",
     "test:phase1": "node --test scripts/test-phase1.mjs",
     "test:phase2": "node --test scripts/test-phase2.mjs",
     "test:phase3": "node --test scripts/test-phase3.mjs",

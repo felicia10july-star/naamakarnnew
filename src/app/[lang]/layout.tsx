@@ -3,6 +3,7 @@ import Script from "next/script";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { AppProvider } from "@/context/AppContext";
+import AdSenseLoader from "@/components/AdSenseLoader";
 import ChatWidgetRouter from "@/components/chat/ChatWidgetRouter";
 import { INDEXABLE_LOCALES_HOME } from "@/lib/seo/locales";
 
@@ -135,13 +136,8 @@ export default async function RootLayout({
         <link href={googleFontsHref} rel="stylesheet" />
         {/* Razorpay */}
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        {/* Google AdSense */}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2961875335231273"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
+        {/* Google AdSense (skipped on /shilpa-aunty 18+ route) */}
+        <AdSenseLoader />
       </head>
       <body className="font-outfit antialiased">
         <AppProvider>
