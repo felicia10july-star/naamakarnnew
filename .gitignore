@@ -29,4 +29,10 @@ yarn-error.log*
 # vercel
 .vercel
 .env*
+!apps/shilpa-aunty/.env.example
 *.tsbuildinfo
+
+# isolated sub-apps
+apps/*/node_modules
+apps/*/.next
+apps/*/out
