@@ -144,13 +144,36 @@ function MilanRelationshipConsent({
 
 export default function MilanChatWidget({
   mode = 'floating',
+  controlledOpen,
+  onOpenChange,
+  hideMobileBubble = false,
+  hideLauncherWhenOtherOpen = false,
 }: {
   mode?: 'floating' | 'inline';
+  controlledOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideMobileBubble?: boolean;
+  hideLauncherWhenOtherOpen?: boolean;
 }) {
   const isInline = mode === 'inline';
   const { language } = useAppContext();
 
-  const [isOpen, setIsOpen] = useState(isInline);
+  const [internalOpen, setInternalOpen] = useState(isInline);
+  const isOpen = isInline
+    ? true
+    : controlledOpen !== undefined
+    ? controlledOpen
+    : internalOpen;
+  const setIsOpen = useCallback(
+    (next: boolean) => {
+      if (isInline) return;
+      if (controlledOpen === undefined) {
+        setInternalOpen(next);
+      }
+      onOpenChange?.(next);
+    },
+    [isInline, controlledOpen, onOpenChange]
+  );
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [milanConsent, setMilanConsent] = useState(false);
   const [consentChecked, setConsentChecked] = useState(false);
@@ -504,7 +527,11 @@ export default function MilanChatWidget({
 
   if (!isInline && !isOpen) {
     return (
-      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-40 flex flex-col items-start gap-2">
+      <div
+        className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] left-3 sm:left-4 z-40 ${
+          hideLauncherWhenOtherOpen ? 'hidden lg:flex' : 'flex'
+        } flex-col items-start gap-2 max-w-[calc(100vw-1.5rem)] pointer-events-none`}
+      >
         {!bubbleDismissed && (
           <div
             role="button"
@@ -516,7 +543,9 @@ export default function MilanChatWidget({
                 setIsOpen(true);
               }
             }}
-            className="sarla-bubble-in relative max-w-[230px] sm:max-w-[270px] rounded-2xl rounded-bl-sm bg-white border border-rose-200 hover:border-[#7b1e3a] shadow-xl px-3.5 py-2 pr-7 text-left text-[11.5px] leading-snug text-[#3d1724] cursor-pointer transition-colors"
+            className={`${
+              hideMobileBubble ? 'hidden sm:block' : 'block'
+            } pointer-events-auto sarla-bubble-in relative max-w-[min(255px,calc(100vw-1.5rem))] sm:max-w-[270px] rounded-2xl rounded-bl-sm bg-white border border-rose-200 hover:border-[#7b1e3a] shadow-xl px-3.5 py-2 pr-7 text-left text-[11.5px] leading-snug text-[#3d1724] cursor-pointer transition-colors`}
           >
             <button
               type="button"
@@ -534,18 +563,18 @@ export default function MilanChatWidget({
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Milan — Relationship & Marriage Compatibility"
-          className="relative min-h-[54px] pl-1.5 pr-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#6d1933] to-[#2e4668] hover:from-[#571228] hover:to-[#22354f] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2 cursor-pointer transition-all"
+          className="pointer-events-auto relative min-h-[48px] sm:min-h-[54px] max-w-[calc(50vw-1rem)] sm:max-w-[270px] pl-1.5 pr-3 sm:pr-3.5 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#6d1933] to-[#2e4668] hover:from-[#571228] hover:to-[#22354f] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2 cursor-pointer transition-all"
         >
-          <span className="relative">
-            <MilanAvatar sizeClass="w-10 h-10 sm:w-11 sm:h-11" speaking={false} />
+          <span className="relative shrink-0">
+            <MilanAvatar sizeClass="w-9 h-9 sm:w-11 sm:h-11" speaking={false} />
             <span
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#6d1933]"
+              className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400 border-2 border-[#6d1933]"
             />
           </span>
-          <span className="flex flex-col items-start leading-tight">
-            <span>💞 Milan</span>
-            <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline">
+          <span className="flex flex-col items-start leading-tight min-w-0">
+            <span className="truncate max-w-full">💞 Milan</span>
+            <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline truncate max-w-full">
               Marriage &amp; Compatibility
             </span>
           </span>
@@ -567,7 +596,7 @@ export default function MilanChatWidget({
       className={
         isInline
           ? 'w-full flex flex-col bg-white rounded-3xl border border-rose-200/80 shadow-xl overflow-hidden'
-          : 'fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-4 z-50 w-[min(95vw,460px)] max-h-[88dvh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
+          : 'fixed inset-x-3 sm:inset-x-auto sm:left-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[60] sm:w-[min(92vw,460px)] max-h-[88dvh] flex flex-col bg-white rounded-2xl border border-rose-200 shadow-2xl overflow-hidden'
       }
     >
       {/* Header — full title & role visible without ellipsis truncation */}

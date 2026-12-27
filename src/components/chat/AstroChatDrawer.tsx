@@ -72,12 +72,32 @@ declare global {
   }
 }
 
-export default function AstroChatDrawer() {
+export default function AstroChatDrawer({
+  controlledOpen,
+  onOpenChange,
+  hideMobileBubble = false,
+  hideLauncherWhenOtherOpen = false,
+}: {
+  controlledOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideMobileBubble?: boolean;
+  hideLauncherWhenOtherOpen?: boolean;
+} = {}) {
   const { language, astrologyContext, chatConsentAccepted, setChatConsentAccepted } =
     useAppContext();
   const labels = CHAT_UI_STRINGS[language] || CHAT_UI_STRINGS.en;
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setIsOpen = useCallback(
+    (next: boolean) => {
+      if (controlledOpen === undefined) {
+        setInternalOpen(next);
+      }
+      onOpenChange?.(next);
+    },
+    [controlledOpen, onOpenChange]
+  );
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [showDobForm, setShowDobForm] = useState(false);
   const [numerologyDisplay, setNumerologyDisplay] =
@@ -232,9 +252,9 @@ export default function AstroChatDrawer() {
     }
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
-  };
+  }, [setIsOpen]);
 
   const handleStarterClick = (prompt: string) => {
     if (prompt === labels.quickFuturePrompt && !astrologyContext) {
@@ -419,7 +439,11 @@ export default function AstroChatDrawer() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-40 flex items-end gap-2.5">
+      <div
+        className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] right-3 sm:right-4 z-40 ${
+          hideLauncherWhenOtherOpen ? 'hidden lg:flex' : 'flex'
+        } flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)] pointer-events-none`}
+      >
         {!bubbleDismissed && (
           <div
             role="button"
@@ -431,7 +455,9 @@ export default function AstroChatDrawer() {
                 setIsOpen(true);
               }
             }}
-            className="sarla-bubble-in relative max-w-[235px] sm:max-w-[265px] rounded-2xl rounded-br-sm bg-white border border-orange-200 shadow-xl px-3.5 py-2.5 pr-7 text-left text-[12px] leading-snug text-[#3d0c02] cursor-pointer hover:border-[#ff9933] transition-colors"
+            className={`${
+              hideMobileBubble ? 'hidden sm:block' : 'block'
+            } pointer-events-auto sarla-bubble-in relative max-w-[min(255px,calc(100vw-1.5rem))] sm:max-w-[265px] rounded-2xl rounded-br-sm bg-white border border-orange-200 shadow-xl px-3.5 py-2.5 pr-7 text-left text-[12px] leading-snug text-[#3d0c02] cursor-pointer hover:border-[#ff9933] transition-colors`}
           >
             <button
               type="button"
@@ -449,18 +475,18 @@ export default function AstroChatDrawer() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label={`${labels.assistantTitle} — ${labels.assistantRole}`}
-          className="relative group min-h-[56px] pl-1.5 pr-4 py-1.5 rounded-full bg-gradient-to-r from-[#8b2f00] to-[#b54800] hover:from-[#702500] hover:to-[#9e3c00] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2.5 cursor-pointer transition-all"
+          className="pointer-events-auto relative group min-h-[48px] sm:min-h-[56px] max-w-[calc(50vw-1rem)] sm:max-w-[270px] pl-1.5 pr-3 sm:pr-4 py-1 sm:py-1.5 rounded-full bg-gradient-to-r from-[#8b2f00] to-[#b54800] hover:from-[#702500] hover:to-[#9e3c00] text-white font-extrabold text-xs sm:text-sm shadow-xl border border-amber-300/80 flex items-center gap-2 sm:gap-2.5 cursor-pointer transition-all"
         >
-          <span className="relative">
-            <SarlaAvatar sizeClass="w-11 h-11" speaking={false} />
+          <span className="relative shrink-0">
+            <SarlaAvatar sizeClass="w-9 h-9 sm:w-11 sm:h-11" speaking={false} />
             <span
               aria-hidden="true"
-              className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#8b2f00]"
+              className="absolute bottom-0 right-0 w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-400 border-2 border-[#8b2f00]"
             />
           </span>
-          <span className="flex flex-col items-start leading-tight">
-            <span>{labels.assistantTitle}</span>
-            <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline">
+          <span className="flex flex-col items-start leading-tight min-w-0">
+            <span className="truncate max-w-full">{labels.assistantTitle}</span>
+            <span className="text-[10px] font-semibold text-amber-100 hidden sm:inline truncate max-w-full">
               {labels.assistantRole}
             </span>
           </span>
@@ -477,7 +503,7 @@ export default function AstroChatDrawer() {
     <div
       role="dialog"
       aria-label={labels.assistantTitle}
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-50 w-[min(94vw,420px)] max-h-[86dvh] flex flex-col bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden"
+      className="fixed inset-x-3 sm:inset-x-auto sm:right-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[60] sm:w-[min(92vw,420px)] max-h-[86dvh] flex flex-col bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden"
     >
       {/* Header */}
       <div className="bg-gradient-to-r from-[#8b2f00] to-[#b54800] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">

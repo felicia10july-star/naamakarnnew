@@ -192,7 +192,7 @@ export default function Navbar() {
           id="mobile-nav-drawer"
           hidden={!mobileOpen}
           inert={!mobileOpen}
-          className="lg:hidden bg-white border-t border-orange-100 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          className={`${mobileOpen ? 'lg:hidden' : 'hidden'} bg-white border-t border-orange-100 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto`}
         >
           <ul className="flex flex-col gap-1.5 list-none m-0 p-0">
             {LINKS.map((l) => {
@@ -254,7 +254,7 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="lang-sheet-title"
-        className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4"
+        className={`fixed inset-0 z-[70] ${langSheetOpen ? 'flex' : 'hidden'} items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4`}
         onClick={(e) => {
           if (e.target === e.currentTarget) setLangSheetOpen(false);
         }}
