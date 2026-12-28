@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { buildConversationMessages } from '@/lib/shilpa/prompts/shilpaAunty';
-import { openDualProviderStream } from '@/lib/shilpa/providers';
+import { AllProvidersFailedError, openDualProviderStream } from '@/lib/shilpa/providers';
 import { checkCrisisSafety } from '@/lib/shilpa/safety';
 import {
   checkAndConsumeRateLimit,
@@ -131,15 +131,24 @@ export async function POST(req: NextRequest): Promise<Response> {
   let providerStream;
   try {
     providerStream = await openDualProviderStream(promptMessages);
-  } catch {
+  } catch (err) {
+    const diag =
+      err instanceof AllProvidersFailedError
+        ? {
+            hasOpenRouterKey: err.hasOpenRouterKey,
+            hasGeminiKey: err.hasGeminiKey,
+            attempts: err.attempts,
+          }
+        : undefined;
     return Response.json(
       {
         error:
-          'Shilpa Aunty is taking a quick chai break (no LLM provider available right now). Set OPENROUTER_API_KEY or GEMINI_API_KEY in Vercel environment variables and redeploy.',
+          'Shilpa Aunty is taking a quick chai break (no LLM provider available right now). Please check your OPENROUTER_API_KEY / GEMINI_API_KEY in Vercel and try again.',
         code: 'PROVIDER_UNAVAILABLE',
         remainingToday: rateDecision.remainingToday,
         dailyLimit: rateDecision.dailyLimit,
         isPaidEnabled: flags.isPaidEnabled,
+        diagnostics: diag,
       },
       { status: 503 }
     );

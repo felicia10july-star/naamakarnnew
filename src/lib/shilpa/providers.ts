@@ -8,17 +8,52 @@ export interface ProviderStreamResult {
   stream: AsyncGenerator<string, void, unknown>;
 }
 
+export interface ProviderAttemptSummary {
+  provider: ProviderId;
+  model: string;
+  status?: number;
+  reason: string;
+}
+
 export class ProviderFallbackError extends Error {
   readonly status?: number;
   readonly provider: ProviderId;
+  readonly model: string;
 
-  constructor(provider: ProviderId, message: string, status?: number) {
+  constructor(provider: ProviderId, model: string, message: string, status?: number) {
     super(message);
     this.name = 'ProviderFallbackError';
     this.provider = provider;
+    this.model = model;
     this.status = status;
   }
 }
+
+export class AllProvidersFailedError extends Error {
+  readonly attempts: ProviderAttemptSummary[];
+  readonly hasOpenRouterKey: boolean;
+  readonly hasGeminiKey: boolean;
+
+  constructor(
+    attempts: ProviderAttemptSummary[],
+    hasOpenRouterKey: boolean,
+    hasGeminiKey: boolean
+  ) {
+    super('All configured LLM providers failed');
+    this.name = 'AllProvidersFailedError';
+    this.attempts = attempts;
+    this.hasOpenRouterKey = hasOpenRouterKey;
+    this.hasGeminiKey = hasGeminiKey;
+  }
+}
+
+const DEFAULT_OPENROUTER_MODELS = [
+  'google/gemma-4-31b-it:free',
+  'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3-ultra-550b-a55b:free',
+] as const;
+
+const DEFAULT_GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest'] as const;
 
 export function getConfiguredModels(): {
   primaryModel: string;
@@ -27,9 +62,8 @@ export function getConfiguredModels(): {
   hasGemini: boolean;
 } {
   return {
-    primaryModel:
-      process.env.PRIMARY_MODEL?.trim() || 'mistralai/mistral-small-3.1-24b-instruct:free',
-    fallbackModel: process.env.FALLBACK_MODEL?.trim() || 'gemini-2.5-flash',
+    primaryModel: process.env.PRIMARY_MODEL?.trim() || DEFAULT_OPENROUTER_MODELS[0],
+    fallbackModel: process.env.FALLBACK_MODEL?.trim() || DEFAULT_GEMINI_MODELS[0],
     hasOpenRouter: Boolean(process.env.OPENROUTER_API_KEY?.trim()),
     hasGemini: Boolean(process.env.GEMINI_API_KEY?.trim()),
   };
@@ -100,13 +134,14 @@ async function* parseGeminiDeltas(body: ReadableStream<Uint8Array>): AsyncGenera
 
 export async function openOpenRouterStream(
   messages: PromptMessage[],
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  modelOverride?: string
 ): Promise<ProviderStreamResult> {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-  const { primaryModel } = getConfiguredModels();
+  const model = modelOverride || getConfiguredModels().primaryModel;
 
   if (!apiKey) {
-    throw new ProviderFallbackError('openrouter', 'OPENROUTER_API_KEY is not configured');
+    throw new ProviderFallbackError('openrouter', model, 'key_missing');
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://naamakaran.com';
@@ -122,44 +157,38 @@ export async function openOpenRouterStream(
         'X-Title': 'Shilpa Aunty — Naamakaran',
       },
       body: JSON.stringify({
-        model: primaryModel,
+        model,
         messages,
         stream: true,
         temperature: 0.8,
         max_tokens: 650,
       }),
     });
-  } catch (err) {
-    throw new ProviderFallbackError(
-      'openrouter',
-      err instanceof Error ? err.message : 'OpenRouter network error'
-    );
+  } catch {
+    throw new ProviderFallbackError('openrouter', model, 'network_error');
   }
 
-  if (response.status === 429 || response.status >= 500 || !response.ok || !response.body) {
-    throw new ProviderFallbackError(
-      'openrouter',
-      `OpenRouter returned HTTP ${response.status}`,
-      response.status
-    );
+  if (!response.ok || !response.body) {
+    throw new ProviderFallbackError('openrouter', model, `http_${response.status}`, response.status);
   }
 
   return {
     provider: 'openrouter',
-    model: primaryModel,
+    model,
     stream: parseOpenRouterDeltas(response.body),
   };
 }
 
 export async function openGeminiStream(
   messages: PromptMessage[],
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  modelOverride?: string
 ): Promise<ProviderStreamResult> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const { fallbackModel } = getConfiguredModels();
+  const model = modelOverride || getConfiguredModels().fallbackModel;
 
   if (!apiKey) {
-    throw new ProviderFallbackError('gemini', 'GEMINI_API_KEY is not configured');
+    throw new ProviderFallbackError('gemini', model, 'key_missing');
   }
 
   const systemText = messages
@@ -175,7 +204,7 @@ export async function openGeminiStream(
     }));
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    fallbackModel
+    model
   )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
 
   let response: Response;
@@ -198,24 +227,17 @@ export async function openGeminiStream(
         ],
       }),
     });
-  } catch (err) {
-    throw new ProviderFallbackError(
-      'gemini',
-      err instanceof Error ? err.message : 'Gemini network error'
-    );
+  } catch {
+    throw new ProviderFallbackError('gemini', model, 'network_error');
   }
 
   if (!response.ok || !response.body) {
-    throw new ProviderFallbackError(
-      'gemini',
-      `Gemini returned HTTP ${response.status}`,
-      response.status
-    );
+    throw new ProviderFallbackError('gemini', model, `http_${response.status}`, response.status);
   }
 
   return {
     provider: 'gemini',
-    model: fallbackModel,
+    model,
     stream: parseGeminiDeltas(response.body),
   };
 }
@@ -224,26 +246,63 @@ export async function openDualProviderStream(
   messages: PromptMessage[],
   fetchImpl: typeof fetch = fetch
 ): Promise<ProviderStreamResult> {
-  let primaryError: ProviderFallbackError | null = null;
+  const { primaryModel, fallbackModel, hasOpenRouter, hasGemini } = getConfiguredModels();
+  const attempts: ProviderAttemptSummary[] = [];
 
-  try {
-    return await openOpenRouterStream(messages, fetchImpl);
-  } catch (err) {
-    primaryError =
-      err instanceof ProviderFallbackError
-        ? err
-        : new ProviderFallbackError('openrouter', err instanceof Error ? err.message : 'Unknown error');
+  const openRouterCandidates = hasOpenRouter
+    ? Array.from(
+        new Set([
+          primaryModel,
+          ...(!process.env.PRIMARY_MODEL?.trim() ? DEFAULT_OPENROUTER_MODELS : []),
+        ])
+      )
+    : [];
+
+  for (const model of openRouterCandidates) {
+    try {
+      return await openOpenRouterStream(messages, fetchImpl, model);
+    } catch (err) {
+      const f =
+        err instanceof ProviderFallbackError
+          ? err
+          : new ProviderFallbackError('openrouter', model, 'unknown_error');
+      attempts.push({
+        provider: 'openrouter',
+        model: f.model,
+        status: f.status,
+        reason: f.message,
+      });
+      // Immediately stop trying more OpenRouter models if the key itself is rejected (401/403)
+      if (f.status === 401 || f.status === 403) break;
+    }
   }
 
-  const shouldFallback =
-    primaryError.status === undefined ||
-    primaryError.status === 429 ||
-    primaryError.status >= 500 ||
-    primaryError.status === 401 ||
-    primaryError.status === 403 ||
-    primaryError.status === 404;
+  const geminiCandidates = hasGemini
+    ? Array.from(
+        new Set([
+          fallbackModel,
+          ...(!process.env.FALLBACK_MODEL?.trim() ? DEFAULT_GEMINI_MODELS : []),
+        ])
+      )
+    : [];
 
-  if (!shouldFallback) throw primaryError;
+  for (const model of geminiCandidates) {
+    try {
+      return await openGeminiStream(messages, fetchImpl, model);
+    } catch (err) {
+      const f =
+        err instanceof ProviderFallbackError
+          ? err
+          : new ProviderFallbackError('gemini', model, 'unknown_error');
+      attempts.push({
+        provider: 'gemini',
+        model: f.model,
+        status: f.status,
+        reason: f.message,
+      });
+      if (f.status === 401 || f.status === 403) break;
+    }
+  }
 
-  return await openGeminiStream(messages, fetchImpl);
+  throw new AllProvidersFailedError(attempts, hasOpenRouter, hasGemini);
 }
