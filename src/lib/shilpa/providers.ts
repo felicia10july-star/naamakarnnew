@@ -154,7 +154,7 @@ export async function openOpenRouterStream(
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         'HTTP-Referer': siteUrl,
-        'X-Title': 'Shilpa Aunty — Naamakaran',
+        'X-Title': 'Shilpa Aunty - Naamakaran',
       },
       body: JSON.stringify({
         model,
@@ -164,8 +164,12 @@ export async function openOpenRouterStream(
         max_tokens: 650,
       }),
     });
-  } catch {
-    throw new ProviderFallbackError('openrouter', model, 'network_error');
+  } catch (err) {
+    throw new ProviderFallbackError(
+      'openrouter',
+      model,
+      err instanceof Error ? `${err.name}: ${err.message.slice(0, 120)}` : 'network_error'
+    );
   }
 
   if (!response.ok || !response.body) {
@@ -232,7 +236,15 @@ export async function openGeminiStream(
   }
 
   if (!response.ok || !response.body) {
-    throw new ProviderFallbackError('gemini', model, `http_${response.status}`, response.status);
+    let reason = `http_${response.status}`;
+    try {
+      const errJson = (await response.json()) as { error?: { status?: string; message?: string } };
+      if (errJson?.error?.status) reason = `http_${response.status}_${errJson.error.status}`;
+      else if (errJson?.error?.message && !errJson.error.message.includes(apiKey)) {
+        reason = `http_${response.status}_${errJson.error.message.slice(0, 80)}`;
+      }
+    } catch {}
+    throw new ProviderFallbackError('gemini', model, reason, response.status);
   }
 
   return {

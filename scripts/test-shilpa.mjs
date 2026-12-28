@@ -104,8 +104,14 @@ test('Dual-provider router streams OpenRouter primary when healthy', async () =>
   process.env.OPENROUTER_API_KEY = 'test-or-key';
   process.env.GEMINI_API_KEY = 'test-gem-key';
 
-  const mockFetch = async (url) => {
+  const mockFetch = async (url, init) => {
     if (String(url).includes('openrouter.ai')) {
+      for (const [k, v] of Object.entries(init?.headers || {})) {
+        assert.ok(
+          /^[\x00-\xFF]*$/.test(String(v)),
+          `Header ${k} contains non-ByteString character: ${v}`
+        );
+      }
       return sseResponseFromLines([
         'data: {"choices":[{"delta":{"content":"Namaste "}}]}\n\n',
         'data: {"choices":[{"delta":{"content":"beta"}}]}\n\n',
